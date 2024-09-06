@@ -6,6 +6,16 @@ use Illuminate\Support\Facades\Log;
 
 class RestaurantBotHandler implements BotHandlerInterface
 {
+
+    protected $openAi;
+    protected $botService;
+
+    public function __construct(OpenAi $openAi, BotService $botService)
+    {
+        $this->openAi = $openAi;
+        $this->botService = $botService;
+    }
+
     public function handleConversation($value, $accessToken, $phoneNumberId)
     {
         $contacts = $value['contacts'][0] ?? [];

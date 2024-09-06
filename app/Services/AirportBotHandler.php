@@ -7,11 +7,13 @@ class AirportBotHandler implements BotHandlerInterface
 {
     protected $openAi;
     protected $airportData;
+    protected $botService;
 
-    public function __construct(OpenAi $openAi, AirportData $airportData)
+    public function __construct(OpenAi $openAi, AirportData $airportData, BotService $botService)
     {
         $this->openAi = $openAi;
         $this->airportData = $airportData;
+        $this->botService = $botService;
     }
 
     public function handleConversation($value, $accessToken, $phoneNumberId)
@@ -29,6 +31,6 @@ class AirportBotHandler implements BotHandlerInterface
         $ai_response = $this->openAi->getResponse($message_text, $data);
 
         // Send reply (using a shared method or service to send the reply)
-        app('BotService')->sendReply($wa_id, $ai_response, $accessToken, $phoneNumberId);
+        $this->botService->sendReply($wa_id, $ai_response, $accessToken, $phoneNumberId);
     }
 }
