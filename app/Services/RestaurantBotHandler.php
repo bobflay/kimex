@@ -16,7 +16,7 @@ class RestaurantBotHandler implements BotHandlerInterface
         $this->botService = $botService;
     }
 
-    public function handleConversation($value, $accessToken, $phoneNumberId)
+    public function handleConversation($value, $phoneNumberId)
     {
         $contacts = $value['contacts'][0] ?? [];
         $messages = $value['messages'][0] ?? [];
@@ -29,8 +29,9 @@ class RestaurantBotHandler implements BotHandlerInterface
 
         // Use AI response or predefined response
         $ai_response = "Thank you for reaching out to the restaurant.";
-
+        $accessToken = env('RestaurantToken');
         // Send reply (using a shared method or service to send the reply)
-        app('BotService')->sendReply($wa_id, $ai_response, $accessToken, $phoneNumberId);
+        $this->botService->sendReply($wa_id, $ai_response, $accessToken, $phoneNumberId);
+
     }
 }

@@ -4,5 +4,5 @@ namespace App\Services;
 
 interface BotHandlerInterface
 {
-    public function handleConversation($value, $accessToken, $phoneNumberId);
+    public function handleConversation($value, $phoneNumberId);
 }

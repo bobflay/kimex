@@ -16,7 +16,7 @@ class AirportBotHandler implements BotHandlerInterface
         $this->botService = $botService;
     }
 
-    public function handleConversation($value, $accessToken, $phoneNumberId)
+    public function handleConversation($value, $phoneNumberId)
     {
         $contacts = $value['contacts'][0] ?? [];
         $messages = $value['messages'][0] ?? [];
@@ -29,7 +29,7 @@ class AirportBotHandler implements BotHandlerInterface
 
         $data = $this->airportData->getData();
         $ai_response = $this->openAi->getResponse($message_text, $data);
-
+        $accessToken = env('WhatsappToken');
         // Send reply (using a shared method or service to send the reply)
         $this->botService->sendReply($wa_id, $ai_response, $accessToken, $phoneNumberId);
     }
