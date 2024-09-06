@@ -8,12 +8,14 @@ class AirportBotHandler implements BotHandlerInterface
     protected $openAi;
     protected $airportData;
     protected $botService;
+    protected $chatService;
 
-    public function __construct(OpenAi $openAi, AirportData $airportData, BotService $botService)
+    public function __construct(OpenAi $openAi, AirportData $airportData, BotService $botService, ChatService $chatService)
     {
         $this->openAi = $openAi;
         $this->airportData = $airportData;
         $this->botService = $botService;
+        $this->chatService = $chatService;
     }
 
     public function handleConversation($value, $phoneNumberId)
@@ -28,9 +30,18 @@ class AirportBotHandler implements BotHandlerInterface
         Log::info("AirportBot WhatsApp Message Received:", ['wa_id' => $wa_id, 'message' => $message_text]);
 
         $data = $this->airportData->getData();
-        $ai_response = $this->openAi->getResponse($message_text, $data);
+
+        // Generate the specific prompt for the airport bot
+        $prompt = "You are a traveler assistant developed by Ibrahim Fleifel in Xpertbot Academy to help users asking about their flight details at Beirut Airport. The following information is available for the flight:
+            Generate a response that provides the traveler with all relevant details about their flight.
+            Respond only when necessary and avoid sending flight details if the user simply greets or thanks you.
+            User question: $message_text, and airport data: " . json_encode($data);
+
+        $ai_response = $this->openAi->getResponse($prompt);
         $accessToken = env('WhatsappToken');
         // Send reply (using a shared method or service to send the reply)
         $this->botService->sendReply($wa_id, $ai_response, $accessToken, $phoneNumberId);
+
+        $this->chatService->logChat($wa_id, $name, $message_text, $ai_response);
     }
 }
