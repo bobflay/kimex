@@ -20,7 +20,10 @@
         "laravel/sanctum": "^4.0",
         "laravel/telescope": "^5.0",
         "laravel/tinker": "^2.9",
-        "predis/predis": "^2.2"
+        "predis/predis": "^2.2",
+        "symfony/browser-kit": "^7.1",
+        "symfony/dom-crawler": "^7.1",
+        "symfony/http-client": "^7.1"
     },
     "require-dev": {
         "fakerphp/faker": "^1.9.1",
