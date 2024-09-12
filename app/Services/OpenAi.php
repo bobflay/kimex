@@ -29,7 +29,7 @@ class OpenAi
                     ['role' => 'system', 'content' => 'You are a helpful assistant.'],
                     ['role' => 'user', 'content' => $prompt],
                 ],
-                'max_tokens' => 150,
+                'max_tokens' => 500,
                 'temperature' => 0.4,
             ],
         ]);
@@ -37,7 +37,7 @@ class OpenAi
         $body = $response->getBody();
         $responseBody = json_decode($body, true);
         $responseBody = $responseBody['choices'][0]['message']['content'];
-
+        Log::info("chatbot response");
         Log::info($responseBody);
 
         return $responseBody;

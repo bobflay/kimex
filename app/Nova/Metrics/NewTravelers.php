@@ -5,9 +5,9 @@ namespace App\Nova\Metrics;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use Laravel\Nova\Metrics\Value;
 use Laravel\Nova\Nova;
-use App\Models\Traveler;
+use App\Models\Client;
 
-class NewTravelers extends Value
+class NewClients extends Value
 {
     /**
      * Calculate the value of the metric.
@@ -17,7 +17,7 @@ class NewTravelers extends Value
      */
     public function calculate(NovaRequest $request)
     {
-        return $this->count($request, Traveler::class);
+        return $this->count($request, Client::class);
     }
 
     /**

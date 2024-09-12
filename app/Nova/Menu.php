@@ -2,21 +2,23 @@
 
 namespace App\Nova;
 
-use Illuminate\Http\Request;
 use Laravel\Nova\Fields\ID;
 use Laravel\Nova\Fields\Text;
+use Laravel\Nova\Fields\File;
+use Laravel\Nova\Fields\BelongsTo;
 use Laravel\Nova\Fields\HasMany;
 
 use Laravel\Nova\Http\Requests\NovaRequest;
+use Laravel\Nova\Fields\DateTime;
 
-class Traveler extends Resource
+class Menu extends Resource
 {
     /**
      * The model the resource corresponds to.
      *
-     * @var class-string<\App\Models\Traveler>
+     * @var class-string<\App\Models\Menu>
      */
-    public static $model = \App\Models\Traveler::class;
+    public static $model = \App\Models\Menu::class;
 
     /**
      * The single value that should be used to represent the resource when being displayed.
@@ -44,9 +46,29 @@ class Traveler extends Resource
     {
         return [
             ID::make()->sortable(),
-            Text::make('name'),
-            Text::make('phone'),
-            HasMany::make('Chats')
+
+            // Name field
+            Text::make('Name')
+                ->rules('nullable', 'max:255')
+                ->sortable(),
+
+            // File field for the path
+            File::make('Path')
+                ->rules('required')
+                ->path('menus') // Replace with the desired storage directory
+                ->prunable(),
+
+            // BelongsTo relationship with Bot (assuming a Bot model exists)
+            BelongsTo::make('Bot')
+                ->rules('required')
+                ->sortable(),
+
+            // Currency field
+            Text::make('Currency')
+                ->rules('nullable', 'max:255')
+                ->sortable(),
+            
+            HasMany::make('MenuItems')
         ];
     }
 

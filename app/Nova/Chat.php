@@ -7,6 +7,7 @@ use Laravel\Nova\Fields\ID;
 use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Fields\DateTime;
 use Laravel\Nova\Fields\Textarea;
+use Laravel\Nova\Fields\Image;
 
 use Laravel\Nova\Fields\BelongsTo;
 
@@ -49,7 +50,15 @@ class Chat extends Resource
             ID::make()->sortable(),
             Text::make('Question'),
             Textarea::make('Answer')->alwaysShow(),
-            BelongsTo::make('Traveler'),
+            BelongsTo::make('Client'),
+            BelongsTo::make('Bot'),
+            Text::make('type'),
+            Text::make('image_url'),
+            Image::make('Image URL', 'image_url')
+                ->disk('public') // Specify the disk you configured in filesystems.php
+                ->path('images') // Specify the directory where photos are stored
+                ->rules( 'mimes:jpg,jpeg,png,heic'),            
+            Text::make('audio_url'),
             DateTime::make('created_at')
 
         ];

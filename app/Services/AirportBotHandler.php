@@ -2,8 +2,9 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\Log;
+use App\Models\Bot;
 
-class AirportBotHandler implements BotHandlerInterface
+class AirportBotHandler extends BaseBotHandler implements BotHandlerInterface
 {
     protected $openAi;
     protected $airportData;
@@ -27,21 +28,26 @@ class AirportBotHandler implements BotHandlerInterface
         $name = $contacts['profile']['name'] ?? 'Unknown';
         $message_text = $messages['text']['body'] ?? 'No message';
 
-        Log::info("AirportBot WhatsApp Message Received:", ['wa_id' => $wa_id, 'message' => $message_text]);
+        if($message_text != 'No message')
+        {
+            Log::info("AirportBot WhatsApp Message Received:", ['wa_id' => $wa_id, 'message' => $message_text]);
 
-        $data = $this->airportData->getData();
+            $data = $this->airportData->getData();
+    
+            // Generate the specific prompt for the airport bot
+            $prompt = "You are a traveler assistant developed by Ibrahim Fleifel in Xpertbot Academy to help users asking about their flight details at Beirut Airport. The following information is available for the flight:
+                Generate a response that provides the traveler with all relevant details about their flight.
+                Respond only when necessary and avoid sending flight details if the user simply greets or thanks you.
+                User question: $message_text, and airport data: " . json_encode($data);
+    
+            $ai_response = $this->openAi->getResponse($prompt);
+            $bot = Bot::where('phone_number_id',$phoneNumberId)->get()->first();
+            $accessToken = $bot->access_token;
+            // Send reply (using a shared method or service to send the reply)
+            $this->botService->sendReply($wa_id, $ai_response, $accessToken, $phoneNumberId);
+    
+            $this->chatService->logChat($phoneNumberId,$wa_id, $name, $message_text, $ai_response);
+        }
 
-        // Generate the specific prompt for the airport bot
-        $prompt = "You are a traveler assistant developed by Ibrahim Fleifel in Xpertbot Academy to help users asking about their flight details at Beirut Airport. The following information is available for the flight:
-            Generate a response that provides the traveler with all relevant details about their flight.
-            Respond only when necessary and avoid sending flight details if the user simply greets or thanks you.
-            User question: $message_text, and airport data: " . json_encode($data);
-
-        $ai_response = $this->openAi->getResponse($prompt);
-        $accessToken = env('WhatsappToken');
-        // Send reply (using a shared method or service to send the reply)
-        $this->botService->sendReply($wa_id, $ai_response, $accessToken, $phoneNumberId);
-
-        $this->chatService->logChat($wa_id, $name, $message_text, $ai_response);
     }
 }
