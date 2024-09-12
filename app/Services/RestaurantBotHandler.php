@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Services;
+
 use Log;
 use App\Models\Bot;
 use Http;
@@ -24,159 +25,50 @@ class RestaurantBotHandler implements BotHandlerInterface
 
     public function handleConversation($value, $phoneNumberId)
     {
-        // Extract basic contact and message data
         $wa_id = $this->getWaId($value);
         $name = $this->getName($value);
-        
+
         $bot = $this->getBot($phoneNumberId);
-        $this->token = $bot->access_token; // Set the token once here
+        $this->token = $bot->access_token; // Ensure the token is set once and reused
 
         $message_type = $this->getMessageType($value);
         $message_data = $this->getMessageData($value, $message_type);
-    
+
         Log::info($value);
         Log::info("Message type: $message_type");
         Log::info("Message data: " . json_encode($message_data));
 
         if ($message_data['message'] !== 'No message') {
-            // Process and respond based on the extracted message
-            $this->processAndRespond($wa_id, $phoneNumberId, $message_data, $name, $message_type,$message_data['media_url']);
-        }
-    }
-
-    private function getMessageData($value, $message_type)
-    {
-        $messages = $value['messages'][0] ?? [];
-        
-        if ($message_type === 'text') {
-            return [
-                'message' => $messages['text']['body'] ?? 'No message',
-                'media_url' => null,
-                'caption' => null,
-            ];
-        } elseif ($message_type === 'audio') {
-            $mediaId = $messages['audio']['id'] ?? null;
-            if ($mediaId) {
-                $audioUrl = $this->downloadMedia($mediaId);
-                return [
-                    'message' => $this->transcribeAudio($audioUrl),
-                    'media_url' => $audioUrl,
-                    'caption' => null,
-                ];
+            // If the message contains an image, analyze it
+            if ($message_type === 'image') {
+                $analysis_result = $this->analyzeImageWithChatGPT($message_data['media_url']);
+                $message_data['message'] = "Image Analysis Result: " . $analysis_result;
             }
-        } elseif ($message_type === 'image') {
 
-            $mediaId = $messages['image']['id'] ?? null;
-            $caption = $messages['image']['caption'] ?? 'No caption';
-            if ($mediaId) {
-                $imageUrl = $this->downloadMedia($mediaId);
+            $this->processAndRespond($wa_id, $phoneNumberId, $message_data, $name, $message_type);
+        }
+    }
 
-                $media_object = [
-                    'message' => 'Image received',
-                    'media_url' => $imageUrl,
-                    'caption' => $caption,
-                ];
-                Log::info("media object");
 
-                return $media_object;
+    private function downloadAudio($mediaId)
+    {
+        $response = Http::withToken($this->token)->get("https://graph.facebook.com/v12.0/$mediaId");
+        Log::info("Media response");
+        Log::info($response->body());
+        
+        if ($response->successful()) {
+            $mediaUrl = $response['url'] ?? null; // Extract the URL correctly
+            if(!is_null($mediaUrl))
+            {
+                $mediaUrl = $this->downloadAudioFile($mediaUrl);
             }
+            return $mediaUrl;
         }
 
-        return [
-            'message' => 'No message',
-            'media_url' => null,
-            'caption' => null,
-        ];
+        Log::error("Failed to download media.");
+        return null;
     }
-    
-    private function getWaId($value)
-    {
-        $contacts = $value['contacts'][0] ?? [];
-        return $contacts['wa_id'] ?? 'Unknown';
-    }
-    
-    private function getName($value)
-    {
-        $contacts = $value['contacts'][0] ?? [];
-        return $contacts['profile']['name'] ?? 'Unknown';
-    }
-    
-    private function getMessageType($value)
-    {
-        $messages = $value['messages'][0] ?? [];
-        return $messages['type'] ?? 'text'; // Default to 'text' type
-    }
-    
-    private function getMessageText($value, $message_type)
-    {
-        $messages = $value['messages'][0] ?? [];
-        
-        if ($message_type === 'text') {
-            return $messages['text']['body'] ?? 'No message';
-        } elseif ($message_type === 'audio') {
-            $mediaId = $messages['audio']['id'] ?? null;
-            if ($mediaId) {
-                $audioUrl = $this->downloadMedia($mediaId);
-                return $this->transcribeAudio($audioUrl);
-            }
-        }
-    
-        return 'No message';
-    }
-    
-    private function processAndRespond($wa_id, $phoneNumberId, $message_data, $name, $message_type)
-    {
-        // Retrieve bot and menu data
-        $menuData = $this->getMenuData();
-        $bot = $this->getBot($phoneNumberId);
-        
-        // Generate the prompt based on the conversation history
-        $previous_questions_text = $this->chatService->getLastQuestions($wa_id, 5);
-        $prompt = $this->generatePrompt($bot, $message_data['message'], $previous_questions_text, $menuData);
-        
-        // Get AI response and send it
-        $ai_response = $this->openAi->getResponse($prompt);
-        $this->botService->sendReply($wa_id, $ai_response, $bot->access_token, $phoneNumberId);
-        
-        // Log the conversation, including media URL and caption if present
-        Log::info("Message: " . $message_data['message']);
-        if ($message_data['media_url']) {
-            Log::info("Media URL: " . $message_data['media_url']);
-        }
-        if ($message_data['caption']) {
-            Log::info("Caption: " . $message_data['caption']);
-        }
-        
-        // Log the conversation
-        $this->chatService->logChat($phoneNumberId, $wa_id, $name, $message_data['message'], $ai_response, $message_type,$message_data['media_url']);
-    }
-    
-    private function getBot($phoneNumberId)
-    {
-        return Bot::where('phone_number_id', $phoneNumberId)->first();
-    }
-    
-    private function generatePrompt($bot, $message_text, $previous_questions_text, $menuData)
-    {
-        return "You are a Fintech customer service assistant helping users with inquiries related to Push CI.
-        Respond only with relevant Push CI information.
-        Your location is: {$bot->main_location},
-        Your opening hours are: {$bot->opening_hours},
-        Your name is: {$bot->name},
-        Previous questions: $previous_questions_text.
-        If the user asks about an issue with their transactions, ask them to provide more details about the transaction and respond accordingly.
-        Do not reply to previous questions if the user greets or thanks you.
-        exchange rate: 1 euro = 681 Fcfa and 1 usd = 663 Fcfa,
-        card delivery is only limited to Abidjan, while other cities customers can retrive their card from our point of sales, tell them to contact customer service to get information about the nearest point of sale.
-        to get information about the nearest point of sales to you, open Push CI and then click on the side bar and then on the option Trouver une agence.
 
-        Respond only when necessary and avoid sending details if the user simply greets or thanks you.
-        reply shortly with a greeting message when user greet you, and thank him when the user thank you or say something nice to you.
-        
-        
-        User question: $message_text, and additional data: " . json_encode($menuData) . ".";
-    }
-    
     private function downloadMedia($mediaId)
     {
         $response = Http::withToken($this->token)->get("https://graph.facebook.com/v12.0/$mediaId");
@@ -195,18 +87,67 @@ class RestaurantBotHandler implements BotHandlerInterface
         Log::error("Failed to download media.");
         return null;
     }
-    
+
+    private function getMessageData($value, $message_type)
+    {
+        $messages = $value['messages'][0] ?? [];
+
+        switch ($message_type) {
+            case 'text':
+                return [
+                    'message' => $messages['text']['body'] ?? 'No message',
+                    'media_url' => null,
+                    'caption' => null,
+                ];
+
+            case 'audio':
+                $mediaId = $messages['audio']['id'] ?? null;
+                if ($mediaId) {
+                    $audioUrl = $this->downloadAudio($mediaId);
+                    return [
+                        'message' => $this->transcribeAudio($audioUrl),
+                        'media_url' => $audioUrl,
+                        'caption' => null,
+                    ];
+                }
+                break;
+
+            case 'image':
+                $mediaId = $messages['image']['id'] ?? null;
+                $caption = $messages['image']['caption'] ?? 'No caption';
+                if ($mediaId) {
+                    $imageUrl = $this->downloadMedia($mediaId);
+                    return [
+                        'message' => 'Image received',
+                        'media_url' => $imageUrl,
+                        'caption' => $caption,
+                    ];
+                }
+                break;
+        }
+
+        return [
+            'message' => 'No message',
+            'media_url' => null,
+            'caption' => null,
+        ];
+    }
+
+
     private function transcribeAudio($audioUrl)
     {
         if (!$audioUrl) {
             Log::error("Audio URL is missing.");
             return "No audio to transcribe.";
         }
+        $audioUrl = 'https://xflight.xpertbotacademy.online/storage/'.$audioUrl;
+        $audioFilePath = $audioUrl;
+        // Log the image URL for debugging purposes
+        Log::info("Analyzing image: $audioUrl");
 
         Log::info("audioooooo_urllllllllllll");
         Log::info($audioUrl);
         // Download the audio file from the provided URL
-        $audioFilePath = $this->downloadAudioFile($audioUrl);
 
         Log::info("audio file path -----------");
         Log::info($audioFilePath);
@@ -229,60 +170,167 @@ class RestaurantBotHandler implements BotHandlerInterface
         Log::error('Audio transcription failed: ' . $response->body());
         return "Failed to transcribe audio.";
     }
-    
-    private function downloadAudioFile($audioUrl)
+
+    private function getWaId($value)
     {
-        // Generate a unique file path for the OGG file
-        $filePath = storage_path('app/public/audio/' . uniqid() . '.ogg');
-        
-        // Construct the cURL command as it would be used in the terminal
-        $curlCommand = "curl -o {$filePath} \"$audioUrl\"";
-        
-        // Execute the cURL command using exec
-        exec($curlCommand, $output, $returnVar);
-        
-        // Check if the command was successful
-        if ($returnVar !== 0) {
-            throw new Exception('Error downloading file with cURL.');
+        $contacts = $value['contacts'][0] ?? [];
+        return $contacts['wa_id'] ?? 'Unknown';
+    }
+
+    private function getName($value)
+    {
+        $contacts = $value['contacts'][0] ?? [];
+        return $contacts['profile']['name'] ?? 'Unknown';
+    }
+
+    private function getMessageType($value)
+    {
+        $messages = $value['messages'][0] ?? [];
+        return $messages['type'] ?? 'text'; // Default to 'text' type
+    }
+
+    private function analyzeImageWithChatGPT($imageUrl)
+    {
+        // Ensure the image URL is available
+        if (!$imageUrl) {
+            return 'No image available for analysis.';
         }
         
-        // Return the file path of the downloaded file
-        return $filePath;
+        $imageUrl = 'https://xflight.xpertbotacademy.online/storage/'.$imageUrl;
+
+        // Log the image URL for debugging purposes
+        Log::info("Analyzing image: $imageUrl");
+    
+        // Construct the payload for the OpenAI API
+        $payload = [
+            'model' => 'gpt-4o-mini',
+            'messages' => [
+                [
+                    'role' => 'user',
+                    'content' => [
+                        [
+                            'type' => 'text',
+                            'text' => 'What’s in this image?'
+                        ],
+                        [
+                            'type' => 'image_url',
+                            'image_url' => [
+                                'url' => $imageUrl
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            'max_tokens' => 300
+        ];
+    
+        // Send the request to OpenAI API
+        $response = Http::withHeaders([
+            'Content-Type' => 'application/json',
+            'Authorization' => 'Bearer ' . env('OPEN_AI_TOKEN')
+        ])->post('https://api.openai.com/v1/chat/completions', $payload);
+    
+        // Check if the response is successful
+        if ($response->successful()) {
+            $result = $response->json();
+            $analysisText = $result['choices'][0]['message']['content'] ?? 'No analysis found';
+    
+            Log::info("Image analysis result: $analysisText");
+            return $analysisText;
+        }
+    
+        // Log error if the API call failed
+        Log::error('Image analysis failed: ' . $response->body());
+        return "Image analysis failed.";
+    }
+
+    private function processAndRespond($wa_id, $phoneNumberId, $message_data, $name, $message_type)
+    {
+        $menuData = $this->getMenuData();
+        $bot = $this->getBot($phoneNumberId);
+
+        $previous_questions_text = $this->chatService->getLastQuestions($wa_id, 5);
+        $prompt = $this->generatePrompt($bot, $message_data['message'], $previous_questions_text, $menuData);
+
+        $ai_response = $this->openAi->getResponse($prompt);
+        $this->botService->sendReply($wa_id, $ai_response, $bot->access_token, $phoneNumberId);
+
+        Log::info("Message: " . $message_data['message']);
+        if ($message_data['media_url']) {
+            Log::info("Media URL: " . $message_data['media_url']);
+        }
+        if ($message_data['caption']) {
+            Log::info("Caption: " . $message_data['caption']);
+        }
+
+        $this->chatService->logChat($phoneNumberId, $wa_id, $name, $message_data['message'], $ai_response, $message_type, $message_data['media_url']);
+    }
+
+
+    private function downloadAudioFile($audioUrl)
+    {
+        $filePath = storage_path('app/public/audio/' . uniqid() . '.ogg');
+        $curlCommand = "curl -H 'Authorization: Bearer {$this->token}' -o {$filePath} \"{$audioUrl}\"";
+        Log::info("Curl Command: " . $curlCommand);
+
+        exec($curlCommand, $output, $returnVar);
+
+        if ($returnVar !== 0) {
+            throw new Exception('Error downloading image file.');
+        }
+
+        Log::info("Image stored at: $filePath");
+        return str_replace('/home/forge/xflight/storage/app/public/', '', $filePath);
     }
 
     private function downloadImageFile($imageUrl)
     {
-        // Generate a unique file path for the JPEG file
         $filePath = storage_path('app/public/images/' . uniqid() . '.jpeg');
-        
-        // Retrieve the token from $this->token
-        $token = $this->token;
-        
-        // Construct the cURL command as it would be used in the terminal, with the Authorization header
-        $curlCommand = "curl -H 'Authorization: Bearer {$token}' -o {$filePath} \"{$imageUrl}\"";
-        Log::info("Curl Command");
-        Log::info($curlCommand);
-        // Execute the cURL command using exec
-        exec($curlCommand, $output, $returnVar);
-        
-        // Check if the command was successful
-        if ($returnVar !== 0) {
-            throw new Exception('Error downloading file with cURL.');
-        }
-        
-        // Return the file path of the downloaded file
+        $curlCommand = "curl -H 'Authorization: Bearer {$this->token}' -o {$filePath} \"{$imageUrl}\"";
+        Log::info("Curl Command: " . $curlCommand);
 
-        Log::info($filePath);
-        $filePath = str_replace('/home/forge/xflight/storage/app/public/', '', $filePath);
-        Log::info("immmmage urlllllllllllll --------------------------");
-        Log::info($filePath);
-        return $filePath;
+        exec($curlCommand, $output, $returnVar);
+
+        if ($returnVar !== 0) {
+            throw new Exception('Error downloading image file.');
+        }
+
+        Log::info("Image stored at: $filePath");
+        return str_replace('/home/forge/xflight/storage/app/public/', '', $filePath);
     }
-    
+
+    private function getBot($phoneNumberId)
+    {
+        return Bot::where('phone_number_id', $phoneNumberId)->first();
+    }
+
+    private function generatePrompt($bot, $message_text, $previous_questions_text, $menuData)
+    {
+        $prompt =  "You are a Fintech customer service assistant helping users with inquiries related to Push CI.
+        Respond only with relevant Push CI information.
+        Your location is: {$bot->main_location},
+        Your opening hours are: {$bot->opening_hours},
+        Your name is: {$bot->name},
+        Previous questions: $previous_questions_text.
+        If the user asks about an issue with their transactions, ask them to provide more details about the transaction and respond accordingly.
+        Do not reply to previous questions if the user greets or thanks you.
+        exchange rate: 1 euro = 681 Fcfa and 1 usd = 663 Fcfa,
+        card delivery is only limited to Abidjan, while other cities customers can retrive their card from our point of sales, tell them to contact customer service to get information about the nearest point of sale.
+        to get information about the nearest point of sales to you, open Push CI and then click on the side bar and then on the option Trouver une agence.
+
+        Respond only when necessary and avoid sending details if the user simply greets or thanks you.
+        reply shortly with a greeting message when user greet you, and thank him when the user thank you or say something nice to you.
+        you might receive image analysis of a certain receipt, give the user a proper response
+        
+        User question: $message_text, and additional data: " . json_encode($menuData) . ".";
+
+        Log::info($prompt);
+
+        return $prompt;
+    }
 
     private function getMenuData()
     {
-        // Logic to retrieve menu or restaurant-related data
         return $this->restaurantData->getData();
     }
 }

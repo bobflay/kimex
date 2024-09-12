@@ -33,6 +33,9 @@ class ChatService
 
     }
 
+
+    
+
     public function logChat($phone_number_id, $wa_id, $name, $question, $answer, $type, $media_url = null)
     {
         // Find or create the client

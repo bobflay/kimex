@@ -2,7 +2,11 @@
     "private": true,
     "scripts": {
         "dev": "vite",
-        "build": "vite build"
+        "build": "vite build",
+        "build-AudioPlayer": "cd nova-components/AudioPlayer && npm run dev",
+        "build-AudioPlayer-prod": "cd nova-components/AudioPlayer && npm run prod",
+        "build-audioplayer": "cd nova-components/Audioplayer && npm run dev",
+        "build-audioplayer-prod": "cd nova-components/Audioplayer && npm run prod"
     },
     "devDependencies": {
         "@popperjs/core": "^2.10.2",

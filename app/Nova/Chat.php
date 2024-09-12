@@ -8,9 +8,8 @@ use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Fields\DateTime;
 use Laravel\Nova\Fields\Textarea;
 use Laravel\Nova\Fields\Image;
-
 use Laravel\Nova\Fields\BelongsTo;
-
+use Str;
 use Laravel\Nova\Http\Requests\NovaRequest;
 
 class Chat extends Resource
@@ -48,17 +47,26 @@ class Chat extends Resource
     {
         return [
             ID::make()->sortable(),
-            Text::make('Question'),
+            Text::make('Question')
+            ->displayUsing(function ($text) {
+                return Str::limit($text, 100);
+            }),            
             Textarea::make('Answer')->alwaysShow(),
             BelongsTo::make('Client'),
             BelongsTo::make('Bot'),
             Text::make('type'),
-            Text::make('image_url'),
-            Image::make('Image URL', 'image_url')
+            Image::make('Image', 'image_url')
                 ->disk('public') // Specify the disk you configured in filesystems.php
                 ->path('images') // Specify the directory where photos are stored
-                ->rules( 'mimes:jpg,jpeg,png,heic'),            
-            Text::make('audio_url'),
+                ->rules( 'mimes:jpg,jpeg,png,heic'),
+
+
+            Text::make('Audio', function () {
+                return '
+                    <button onclick="window.open(\'https://xflight.xpertbotacademy.online/storage/' . $this->audio_url . '\', \'_blank\')">Play in New Tab</button>
+                ';
+            })->asHtml(),
+
             DateTime::make('created_at')
 
         ];

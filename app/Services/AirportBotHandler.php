@@ -46,7 +46,7 @@ class AirportBotHandler extends BaseBotHandler implements BotHandlerInterface
             // Send reply (using a shared method or service to send the reply)
             $this->botService->sendReply($wa_id, $ai_response, $accessToken, $phoneNumberId);
     
-            $this->chatService->logChat($phoneNumberId,$wa_id, $name, $message_text, $ai_response);
+            $this->chatService->logChat($phoneNumberId,$wa_id, $name, $message_text, $ai_response,'text',null);
         }
 
     }

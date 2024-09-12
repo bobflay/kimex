@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "70d95e07a241f18b6d1890529dd6d0d0",
+    "content-hash": "6ee90e5289c484730ba490cc3c82f07a",
     "packages": [
         {
             "name": "brick/math",
@@ -3643,6 +3643,60 @@
             "time": "2024-07-01T20:03:41+00:00"
         },
         {
+            "name": "nova-kit/nova-packages-tool",
+            "version": "v1.16.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/nova-kit/nova-packages-tool.git",
+                "reference": "7311518831f19c3eda6454609de6766271874f2d"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/nova-kit/nova-packages-tool/zipball/7311518831f19c3eda6454609de6766271874f2d",
+                "reference": "7311518831f19c3eda6454609de6766271874f2d",
+                "shasum": ""
+            },
+            "require": {
+                "laravel/nova": ">=4.34.3 <4.35.0",
+                "php": "^7.3 || ^8.0"
+            },
+            "require-dev": {
+                "nova-kit/nova-devtool": "^1.3",
+                "orchestra/testbench": "^6.35 || ^7.29 || ^8.9 || ^9.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-develop": "2.x-dev"
+                },
+                "laravel": {
+                    "providers": [
+                        "NovaKit\\NovaPackagesTool\\LaravelServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "NovaKit\\NovaPackagesTool\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Mior Muhammad Zaki",
+                    "email": "crynobone@gmail.com"
+                }
+            ],
+            "description": "Tool for Laravel Nova Packages Development",
+            "support": {
+                "source": "https://github.com/nova-kit/nova-packages-tool/tree/v1.16.1"
+            },
+            "time": "2024-06-12T22:02:33+00:00"
+        },
+        {
             "name": "nunomaduro/termwind",
             "version": "v2.0.1",
             "source": {
@@ -4885,6 +4939,123 @@
             "time": "2024-06-03T08:00:43+00:00"
         },
         {
+            "name": "rhyslees/nova-about",
+            "version": "2.0.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/RhysLees/nova-about.git",
+                "reference": "ce75d561337b237b8882718c39007de46f689812"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/RhysLees/nova-about/zipball/ce75d561337b237b8882718c39007de46f689812",
+                "reference": "ce75d561337b237b8882718c39007de46f689812",
+                "shasum": ""
+            },
+            "require": {
+                "illuminate/console": "^10.0||^11",
+                "illuminate/contracts": "^10.0||^11",
+                "laravel/nova": "^4.22",
+                "php": "^8.2",
+                "spatie/laravel-package-tools": "^1.9.2"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.5",
+                "nunomaduro/collision": "^7.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "RhysLees\\NovaAbout\\NovaAboutServiceProvider"
+                    ],
+                    "aliases": {
+                        "NovaAbout": "RhysLees\\NovaAbout\\Facades\\NovaAbout"
+                    }
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "RhysLees\\NovaAbout\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Rhys Lees",
+                    "email": "43909932+RhysLees@users.noreply.github.com",
+                    "role": "Developer"
+                }
+            ],
+            "description": "This is a package to add about information for Laravel Nova",
+            "homepage": "https://github.com/rhyslees/nova-about",
+            "keywords": [
+                "RhysLees",
+                "laravel",
+                "nova-about"
+            ],
+            "support": {
+                "issues": "https://github.com/RhysLees/nova-about/issues",
+                "source": "https://github.com/RhysLees/nova-about/tree/2.0.1"
+            },
+            "time": "2024-05-24T22:53:47+00:00"
+        },
+        {
+            "name": "rhyslees/nova-audio",
+            "version": "3.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/RhysLees/nova-audio.git",
+                "reference": "be624ea0af694de51653fb1d45d104f67388e18b"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/RhysLees/nova-audio/zipball/be624ea0af694de51653fb1d45d104f67388e18b",
+                "reference": "be624ea0af694de51653fb1d45d104f67388e18b",
+                "shasum": ""
+            },
+            "require": {
+                "laravel/nova": "^4.22",
+                "nova-kit/nova-packages-tool": "^1.0",
+                "php": "^8.2",
+                "rhyslees/nova-about": "^2.0"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.5"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Rhyslees\\NovaAudio\\FieldServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Rhyslees\\NovaAudio\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "A Laravel Nova field.",
+            "keywords": [
+                "laravel",
+                "nova"
+            ],
+            "support": {
+                "issues": "https://github.com/RhysLees/nova-audio/issues",
+                "source": "https://github.com/RhysLees/nova-audio/tree/3.0.0"
+            },
+            "abandoned": true,
+            "time": "2023-02-15T00:06:12+00:00"
+        },
+        {
             "name": "sabberworm/php-css-parser",
             "version": "v8.6.0",
             "source": {
@@ -4948,6 +5119,66 @@
                 "source": "https://github.com/MyIntervals/PHP-CSS-Parser/tree/v8.6.0"
             },
             "time": "2024-07-01T07:33:21+00:00"
+        },
+        {
+            "name": "spatie/laravel-package-tools",
+            "version": "1.16.5",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/spatie/laravel-package-tools.git",
+                "reference": "c7413972cf22ffdff97b68499c22baa04eddb6a2"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/spatie/laravel-package-tools/zipball/c7413972cf22ffdff97b68499c22baa04eddb6a2",
+                "reference": "c7413972cf22ffdff97b68499c22baa04eddb6a2",
+                "shasum": ""
+            },
+            "require": {
+                "illuminate/contracts": "^9.28|^10.0|^11.0",
+                "php": "^8.0"
+            },
+            "require-dev": {
+                "mockery/mockery": "^1.5",
+                "orchestra/testbench": "^7.7|^8.0",
+                "pestphp/pest": "^1.22",
+                "phpunit/phpunit": "^9.5.24",
+                "spatie/pest-plugin-test-time": "^1.1"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Spatie\\LaravelPackageTools\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Freek Van der Herten",
+                    "email": "freek@spatie.be",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Tools for creating Laravel packages",
+            "homepage": "https://github.com/spatie/laravel-package-tools",
+            "keywords": [
+                "laravel-package-tools",
+                "spatie"
+            ],
+            "support": {
+                "issues": "https://github.com/spatie/laravel-package-tools/issues",
+                "source": "https://github.com/spatie/laravel-package-tools/tree/1.16.5"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/spatie",
+                    "type": "github"
+                }
+            ],
+            "time": "2024-08-27T18:56:10+00:00"
         },
         {
             "name": "symfony/browser-kit",
