@@ -20,12 +20,12 @@ class ChatService
      * @return void
      */
 
-    public function getLastQuestions($wa_id, $limit = 5)
+    public function getLastQuestions($wa_id, $limit = 5,$bot_id)
     {
         $client = Client::where('phone',$wa_id)->get()->first();
         if(!is_null($client))
         {
-            $chats = Chat::where('client_id',$client->id)->orderBy('created_at','desc')->limit($limit)->pluck('question')->toArray();
+            $chats = Chat::where('client_id',$client->id)->where('bot_id',$bot_id)->orderBy('created_at','desc')->limit($limit)->pluck('answer','question')->toArray();
             return implode(';',$chats);
         }
 

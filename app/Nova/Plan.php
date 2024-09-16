@@ -27,6 +27,9 @@ class Plan extends Resource
      */
     public static $title = 'name';
 
+    public static $group='Admin';
+
+
     /**
      * The columns that should be searched.
      *

@@ -14,6 +14,11 @@ class Bot extends Model
         return $this->hasMany(Flow::class);
     }
 
+    public function users()
+    {
+        return $this->belongsToMany(User::class);
+    }
+
     public function knowledges()
     {
         return $this->hasMany(Knowledge::class);

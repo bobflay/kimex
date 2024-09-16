@@ -19,6 +19,9 @@ class Company extends Resource
      */
     public static $model = \App\Models\Company::class;
 
+    public static $group='Admin';
+
+
     /**
      * The fields displayed by the resource.
      *

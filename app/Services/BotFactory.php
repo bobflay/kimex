@@ -32,10 +32,10 @@ class BotFactory
         switch ($phoneNumberId) {
             case '401755166354530':
                 return new AirportBotHandler($this->openAi, $this->airportData, $this->botService, $this->chatService);
-            case '458131194039439':
-                return new RestaurantBotHandler($this->openAi, $this->restaurantData, $this->botService, $this->chatService);
+                
             default:
-                throw new \Exception("No bot handler found for phone number ID: $phoneNumberId");
+                return new RestaurantBotHandler($this->openAi, $this->restaurantData, $this->botService, $this->chatService);
+
         }
     }
 }

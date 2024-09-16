@@ -36,18 +36,6 @@ class User extends Resource
      *
      * @return string
      */
-    public function subtitle()
-    {
-        // Check if the user is active
-        $isActive = $this->isActive();
-    
-        // Use Unicode characters for the dots
-        $greenDot = "\u{1F7E2}"; // Green dot
-        $redDot = "\u{1F534}";   // Red dot
-    
-        // Return the subtitle with the appropriate dot
-        return $isActive ? "{$greenDot} Active" : "{$redDot} Inactive";
-    }
 
     /**
      * The columns that should be searched.
@@ -58,7 +46,7 @@ class User extends Resource
         'id', 'name', 'email',
     ];
 
-    public static $group = 'Clients';
+    public static $group = 'Admin';
 
 
     /**
@@ -92,12 +80,10 @@ class User extends Resource
             Image::make('photo', 'photo')
                 ->disk('public') // Specify the disk you configured in filesystems.php
                 ->path('photos') // Specify the directory where photos are stored
-                ->rules( 'mimes:jpg,jpeg,png,heic'),    
-            
-            // HasMany::make('Subscriptions'),
-            // HasMany::make('Reservations'),
-            // HasMany::make('Checkins')
-
+                ->rules( 'mimes:jpg,jpeg,png,heic'), 
+                
+            BelongsToMany::make('Bots')
+        
             
         ];
     }

@@ -36,6 +36,25 @@ class Knowledge extends Resource
         'answer'
     ];
 
+    public static $group='AI';
+
+
+    public static function indexQuery(NovaRequest $request, $query)
+    {
+        // Check if the user is authenticated
+        if ($request->user()) {
+            // Filter flows that are linked to the bots of the authenticated user
+            return $query->whereHas('bot', function ($botQuery) use ($request) {
+                $botQuery->whereHas('users', function ($userQuery) use ($request) {
+                    $userQuery->where('user_id', $request->user()->id);
+                });
+            });
+        }
+
+        return $query;
+    }
+
+
     /**
      * Get the fields displayed by the resource.
      *

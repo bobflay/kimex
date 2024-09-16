@@ -30,7 +30,7 @@ class OpenAi
                     ['role' => 'user', 'content' => $prompt],
                 ],
                 'max_tokens' => 500,
-                'temperature' => 0.4,
+                'temperature' => 0.7,
             ],
         ]);
 

@@ -17,4 +17,9 @@ class Client extends Model
     {
         return $this->hasMany(Chat::class);
     }
+
+    public function bots()
+    {
+        return $this->hasManyThrough(Bot::class, Chat::class);
+    }
 }

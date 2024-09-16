@@ -34,6 +34,9 @@ class ObjectItem extends Resource
         'id', 'name'
     ];
 
+    public static $group='Restaurants';
+
+
     /**
      * Get the fields displayed by the resource.
      *

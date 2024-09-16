@@ -36,6 +36,23 @@ class State extends Resource
         'name','message_content'
     ];
 
+    public static $group='AI';
+
+    public static function indexQuery(NovaRequest $request, $query)
+    {
+        // Check if the user is authenticated
+        if ($request->user()) {
+            // Filter states that are linked to flows of the bots owned by the authenticated user
+            return $query->whereHas('flow.bot', function ($botQuery) use ($request) {
+                $botQuery->whereHas('users', function ($userQuery) use ($request) {
+                    $userQuery->where('user_id', $request->user()->id);
+                });
+            });
+        }
+
+        return $query;
+    }
+
     /**
      * Get the fields displayed by the resource.
      *

@@ -34,6 +34,23 @@ class Category extends Resource
         'name',
     ];
 
+    public static $group='Bots';
+
+    public static function indexQuery(NovaRequest $request, $query)
+    {
+        if ($request->user()) {
+            // Filter categories based on the bots that belong to the authenticated user
+            return $query->whereHas('bots', function ($botQuery) use ($request) {
+                $botQuery->whereHas('users', function ($userQuery) use ($request) {
+                    $userQuery->where('user_id', $request->user()->id);
+                });
+            });
+        }
+
+        return $query;
+    }
+
+
     /**
      * Get the fields displayed by the resource.
      *

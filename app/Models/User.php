@@ -37,15 +37,9 @@ class User extends Authenticatable implements CanResetPassword
     ];
 
 
-    public function isActive()
+    public function bots()
     {
-        $subscriptions = $this->subscriptions;
-        foreach ($subscriptions as $subscription) {
-            if ($subscription->remaining_days > 0) {
-                return true;
-            }
-        }
-        return false;
+        return $this->belongsToMany(Bot::class);
     }
 
 
@@ -118,5 +112,13 @@ class User extends Authenticatable implements CanResetPassword
     public function notifications()
     {
         return $this->hasMany(Notification::class);
+    }
+
+
+    public function isAdmin()
+    {
+        $admins = ['bob.fleifel@gmail.com'];
+
+        return in_array($this->email,$admins);
     }
 }

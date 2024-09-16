@@ -36,6 +36,23 @@ class Menu extends Resource
         'name',
     ];
 
+    public static $group='Restaurants';
+
+    public static function indexQuery(NovaRequest $request, $query)
+    {
+        // Check if the user is authenticated
+        if ($request->user()) {
+            // Filter menus that belong to the bots of the authenticated user
+            return $query->whereHas('bot', function ($botQuery) use ($request) {
+                $botQuery->whereHas('users', function ($userQuery) use ($request) {
+                    $userQuery->where('user_id', $request->user()->id);
+                });
+            });
+        }
+
+        return $query;
+    }
+
     /**
      * Get the fields displayed by the resource.
      *

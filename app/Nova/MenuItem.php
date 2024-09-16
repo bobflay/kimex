@@ -36,6 +36,23 @@ class MenuItem extends Resource
         'name',
     ];
 
+    public static $group='Restaurants';
+
+    public static function indexQuery(NovaRequest $request, $query)
+    {
+        if ($request->user()) {
+            // Filter menu items based on menus that belong to the authenticated user's bots
+            return $query->whereHas('menu.bot', function ($botQuery) use ($request) {
+                $botQuery->whereHas('users', function ($userQuery) use ($request) {
+                    $userQuery->where('user_id', $request->user()->id);
+                });
+            });
+        }
+    
+        return $query;
+    }
+
+
     /**
      * Get the fields displayed by the resource.
      *

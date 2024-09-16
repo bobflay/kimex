@@ -11,6 +11,8 @@ use Laravel\Nova\Fields\Image;
 use Laravel\Nova\Fields\BelongsTo;
 use Str;
 use Laravel\Nova\Http\Requests\NovaRequest;
+use Laravel\Nova\Fields\Audio;
+use App\Nova\Filters\BotFilter;
 
 class Chat extends Resource
 {
@@ -37,6 +39,26 @@ class Chat extends Resource
         'question','answer'
     ];
 
+
+    public static $group='Bots';
+
+
+    public static function indexQuery(NovaRequest $request, $query)
+    {
+        // Check if the user is authenticated
+        if ($request->user()) {
+            // Filter chats related to the bots owned by the authenticated user
+            return $query->whereHas('bot', function ($q) use ($request) {
+                $q->whereHas('users', function ($userQuery) use ($request) {
+                    $userQuery->where('user_id', $request->user()->id);
+                });
+            });
+        }
+
+        return $query;
+    }
+
+
     /**
      * Get the fields displayed by the resource.
      *
@@ -47,25 +69,49 @@ class Chat extends Resource
     {
         return [
             ID::make()->sortable(),
+            // Truncate the 'Question' field to 100 characters on the index view and show full text in the detail view
             Text::make('Question')
-            ->displayUsing(function ($text) {
-                return Str::limit($text, 100);
-            }),            
-            Textarea::make('Answer')->alwaysShow(),
+            ->displayUsing(function ($value) {
+                return strlen($value) > 100 ? substr($value, 0, 100) . '...' : $value;
+            })
+            ->onlyOnIndex(), // Show this field only on the index view
+
+            Text::make('Question')
+                ->onlyOnDetail()
+                ->showOnPreview(),
+            
+            Textarea::make('Answer')
+                ->onlyOnDetail()
+                ->alwaysShow()
+                ->showOnPreview(),
+                 // Show full text only on the detail view            Textarea::make('Answer')->alwaysShow(),
             BelongsTo::make('Client'),
             BelongsTo::make('Bot'),
             Text::make('type'),
             Image::make('Image', 'image_url')
                 ->disk('public') // Specify the disk you configured in filesystems.php
                 ->path('images') // Specify the directory where photos are stored
-                ->rules( 'mimes:jpg,jpeg,png,heic'),
-
+                ->rules( 'mimes:jpg,jpeg,png,heic')
+                ->canSee(function(){
+                    return $this->type==='image';
+                }),
+                
+            
+            Audio::make('Audio','audio_url')
+                ->disk('public')
+                ->path('audio')
+                ->preload('auto')
+                ->canSee(function(){
+                    return $this->type==='audio';
+                }),
 
             Text::make('Audio', function () {
                 return '
                     <button onclick="window.open(\'https://xflight.xpertbotacademy.online/storage/' . $this->audio_url . '\', \'_blank\')">Play in New Tab</button>
                 ';
-            })->asHtml(),
+            })->asHtml()->canSee(function(){
+                return $this->type==='audio';
+            }),
 
             DateTime::make('created_at')
 
@@ -91,7 +137,9 @@ class Chat extends Resource
      */
     public function filters(NovaRequest $request)
     {
-        return [];
+        return [
+            new BotFilter
+        ];
     }
 
     /**

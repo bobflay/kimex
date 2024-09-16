@@ -14,6 +14,7 @@ class RestaurantBotHandler implements BotHandlerInterface
     protected $chatService;
     protected $restaurantData;
     protected $token;
+    protected $bot_id;
 
     public function __construct(OpenAi $openAi, RestaurantData $restaurantData, BotService $botService, ChatService $chatService)
     {
@@ -249,7 +250,7 @@ class RestaurantBotHandler implements BotHandlerInterface
         $menuData = $this->getMenuData();
         $bot = $this->getBot($phoneNumberId);
 
-        $previous_questions_text = $this->chatService->getLastQuestions($wa_id, 5);
+        $previous_questions_text = $this->chatService->getLastQuestions($wa_id, 100,$bot->id);
         $prompt = $this->generatePrompt($bot, $message_data['message'], $previous_questions_text, $menuData);
 
         $ai_response = $this->openAi->getResponse($prompt);
@@ -301,36 +302,79 @@ class RestaurantBotHandler implements BotHandlerInterface
 
     private function getBot($phoneNumberId)
     {
-        return Bot::where('phone_number_id', $phoneNumberId)->first();
+        $bot =  Bot::where('phone_number_id', $phoneNumberId)->first();
+        $this->bot_id = $bot->id;
+        return $bot;
     }
+
+    // private function generatePrompt($bot, $message_text, $previous_questions_text, $menuData)
+    // {
+    //     $prompt =  "You are a Fintech customer service assistant helping users with inquiries related to Push CI.
+    //     Respond only with relevant Push CI information.
+    //     Your location is: {$bot->main_location},
+    //     Your opening hours are: {$bot->opening_hours},
+    //     Your name is: {$bot->name},
+    //     Previous questions: $previous_questions_text.
+    //     If the user asks about an issue with their transactions, ask them to provide more details about the transaction and respond accordingly.
+    //     Do not reply to previous questions if the user greets or thanks you.
+    //     exchange rate: 1 euro = 681 Fcfa and 1 usd = 663 Fcfa,
+    //     card delivery is only limited to Abidjan, while other cities customers can retrive their card from our point of sales, tell them to contact customer service to get information about the nearest point of sale.
+    //     to get information about the nearest point of sales to you, open Push CI and then click on the side bar and then on the option Trouver une agence.
+
+    //     Respond only when necessary and avoid sending details if the user simply greets or thanks you.
+    //     reply shortly with a greeting message when user greet you, and thank him when the user thank you or say something nice to you.
+    //     you might receive image analysis of a certain receipt, give the user a proper response
+        
+    //     User question: $message_text, and additional data: " . json_encode($menuData) . ".";
+
+    //     Log::info($prompt);
+
+    //     return $prompt;
+    // }
 
     private function generatePrompt($bot, $message_text, $previous_questions_text, $menuData)
     {
-        $prompt =  "You are a Fintech customer service assistant helping users with inquiries related to Push CI.
-        Respond only with relevant Push CI information.
-        Your location is: {$bot->main_location},
-        Your opening hours are: {$bot->opening_hours},
-        Your name is: {$bot->name},
-        Previous questions: $previous_questions_text.
-        If the user asks about an issue with their transactions, ask them to provide more details about the transaction and respond accordingly.
-        Do not reply to previous questions if the user greets or thanks you.
-        exchange rate: 1 euro = 681 Fcfa and 1 usd = 663 Fcfa,
-        card delivery is only limited to Abidjan, while other cities customers can retrive their card from our point of sales, tell them to contact customer service to get information about the nearest point of sale.
-        to get information about the nearest point of sales to you, open Push CI and then click on the side bar and then on the option Trouver une agence.
-
-        Respond only when necessary and avoid sending details if the user simply greets or thanks you.
-        reply shortly with a greeting message when user greet you, and thank him when the user thank you or say something nice to you.
-        you might receive image analysis of a certain receipt, give the user a proper response
+        // Check and handle menuData
+        $menuData = $menuData ?? []; // Default to empty array if null
+        $encodedMenuData = json_encode($menuData);
         
-        User question: $message_text, and additional data: " . json_encode($menuData) . ".";
+        // Log menuData and encoded version
+        Log::info("Raw Menu Data: " . print_r($menuData, true));
+        Log::info("Encoded Menu Data: " . $encodedMenuData);
+        
+        // Fallback if encoding fails
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            Log::error("JSON encoding error: " . json_last_error_msg());
+            $encodedMenuData = json_encode(['default_key' => 'default_value']);
+        }
+        
+        // Generate the prompt
+        $prompt = $bot->prompt; // Fetch from DB
 
-        Log::info($prompt);
+        // Replace placeholders with dynamic data
+        $prompt = str_replace([
+            '{main_location}', 
+            '{opening_hours}', 
+            '{name}', 
+            '{previous_questions}', 
+            '{message_text}', 
+            '{menu_data}'
+        ], [
+            $bot->main_location, 
+            $bot->opening_hours, 
+            $bot->name, 
+            $previous_questions_text, 
+            $message_text, 
+            $encodedMenuData
+        ], $prompt);
+
+        Log::info("Final Prompt: " . $prompt);
 
         return $prompt;
     }
 
     private function getMenuData()
     {
-        return $this->restaurantData->getData();
+        return $this->restaurantData->getData($this->bot_id);
     }
 }

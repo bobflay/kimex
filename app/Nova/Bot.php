@@ -9,6 +9,8 @@ use Laravel\Nova\Fields\Textarea;
 use Laravel\Nova\Fields\Boolean;
 use Laravel\Nova\Fields\HasMany;
 use Laravel\Nova\Fields\BelongsTo;
+use Laravel\Nova\Fields\BelongsToMany;
+
 use Laravel\Nova\Fields\Select;
 
 use Laravel\Nova\Http\Requests\NovaRequest;
@@ -40,6 +42,26 @@ class Bot extends Resource
         'phone_number_id'
     ];
 
+    public static $group='Bots';
+
+    public static function indexQuery(NovaRequest $request, $query)
+    {
+        if(!auth()->user()->isAdmin())
+        {
+            // Check if the user is authenticated
+            if ($request->user()) {
+                // Filter bots related to the authenticated user
+                return $query->whereHas('users', function ($q) use ($request) {
+                    $q->where('user_id', $request->user()->id);
+                });
+            }
+        }
+
+
+        return $query;
+    }
+
+
     /**
      * Get the fields displayed by the resource.
      *
@@ -65,6 +87,11 @@ class Bot extends Resource
         Textarea::make('Access Token')
             ->rules('required')
             ->hideFromIndex(), // You might want to hide this field from the index view for security reasons
+        
+        Textarea::make('prompt')
+            ->rules('required')
+            ->hideFromIndex()
+            ->alwaysShow(),
 
         Boolean::make('Status')
             ->default(false)
@@ -79,6 +106,7 @@ class Bot extends Resource
         Textarea::make('Opening Hours'),
         Text::make('Unavailable Message'),
         BelongsTo::make('Category'),
+        BelongsToMany::make('Users'),
         HasMany::make('Chats'),
         HasMany::make('Menus'),
         HasMany::make('Knowledges'),
