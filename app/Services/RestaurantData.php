@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\Storage;
 use App\Models\Bot;
+use App\Models\Menu;
 
 class RestaurantData
 {
@@ -19,7 +20,18 @@ class RestaurantData
     
         // Retrieve the knowledges related to the bot, only 'question' and 'answer'
         $knowledges = $bot->knowledges->pluck('question', 'answer')->toArray();
-        return json_encode($knowledges);
+
+        // Retrieve the menu and its related menu items for the bot
+        $menu = Menu::with('MenuItems','MenuItems.media')->where('bot_id', $bot->id)->get()->toArray();
+
+        // Combine both arrays into the $data array
+        $data = [
+            'knowledges' => $knowledges,
+            'menu' => $menu,
+        ];
+
+        // Return the combined data as JSON
+        return json_encode($data);
     
         // // Open a memory stream to hold the CSV content
         // $output = fopen('php://output', 'w');

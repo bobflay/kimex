@@ -39,4 +39,10 @@ class Bot extends Model
     {
         return $this->hasMany(Menu::class);
     }
+
+    public function clients()
+    {
+        return $this->hasManyThrough(Client::class, Chat::class, 'bot_id', 'id', 'id', 'client_id')
+                    ->distinct();
+    }
 }

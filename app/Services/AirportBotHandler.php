@@ -3,6 +3,7 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\Log;
 use App\Models\Bot;
+use App\Services\RefugeeBotHandler;
 
 class AirportBotHandler extends BaseBotHandler implements BotHandlerInterface
 {
@@ -10,6 +11,7 @@ class AirportBotHandler extends BaseBotHandler implements BotHandlerInterface
     protected $airportData;
     protected $botService;
     protected $chatService;
+    protected $refugeeBotHandler;
 
     public function __construct(OpenAi $openAi, AirportData $airportData, BotService $botService, ChatService $chatService)
     {
@@ -17,6 +19,11 @@ class AirportBotHandler extends BaseBotHandler implements BotHandlerInterface
         $this->airportData = $airportData;
         $this->botService = $botService;
         $this->chatService = $chatService;
+        $this->restaurantData = new RestaurantData();
+        $this->refugeeBotHandler = new refugeeBotHandler($this->openAi, $this->restaurantData, $this->botService, $this->chatService);
+
+
+
     }
 
     public function handleConversation($value, $phoneNumberId)
@@ -27,6 +34,12 @@ class AirportBotHandler extends BaseBotHandler implements BotHandlerInterface
         $wa_id = $contacts['wa_id'] ?? 'Unknown';
         $name = $contacts['profile']['name'] ?? 'Unknown';
         $message_text = $messages['text']['body'] ?? 'No message';
+
+        if($wa_id=='96181720138')
+        {
+            return $this->refugeeBotHandler->handleConversation($value,$phoneNumberId);
+        }
+
 
         if($message_text != 'No message')
         {

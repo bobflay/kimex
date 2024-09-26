@@ -64,33 +64,30 @@ class MenuItem extends Resource
         return [
             ID::make()->sortable(),
 
-            // Relation to the Menu model
             BelongsTo::make('Menu')
-            ->rules('required'),
+                ->rules('required'),
 
-            // Name of the menu item
             Text::make('Name')
                 ->rules('required', 'max:255')
                 ->sortable(),
 
-            // Price in FCFA
             Number::make('Price', 'price')
                 ->rules('required', 'min:0')
                 ->sortable(),
 
-            // Calories in kcal
             Number::make('Calories (kcal)', 'calories')
                 ->rules('required', 'min:0')
                 ->step(1)
                 ->sortable(),
 
-            // Description of the menu item
             Text::make('Description')
                 ->rules('nullable', 'max:500')
                 ->hideFromIndex(),
-            
-            HasMany::make('ObjectItems')
 
+            HasMany::make('ObjectItems'),
+
+            // Add HasMany field to link Media
+            HasMany::make('Media','Media','App\Nova\Media') // Correct, not Medium       
         ];
     }
 

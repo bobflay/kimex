@@ -20,4 +20,9 @@ class MenuItem extends Model
     {
         return $this->hasMany(ObjectItem::class);
     }
+
+    public function media()
+    {
+        return $this->morphMany(Media::class, 'mediable');
+    }
 }

@@ -68,8 +68,6 @@ class MenuItemPolicy
      */
     protected function userHasRestaurantBot(User $user)
     {
-        return $user->bots()->whereHas('category', function($q){
-            $q->where('name','Restaurant');
-        })->exists();
+        return true;
     }
 }

@@ -10,6 +10,7 @@ use Laravel\Nova\Fields\Boolean;
 use Laravel\Nova\Fields\HasMany;
 use Laravel\Nova\Fields\BelongsTo;
 use Laravel\Nova\Fields\BelongsToMany;
+use Laravel\Nova\Fields\HasManyThrough;
 
 use Laravel\Nova\Fields\Select;
 
@@ -88,6 +89,14 @@ class Bot extends Resource
             ->rules('required')
             ->hideFromIndex(), // You might want to hide this field from the index view for security reasons
         
+        Text::make('Model')
+            ->rules('required')
+            ->hideFromIndex(),
+        
+        Text::make('Temperature')
+            ->rules('required')
+            ->hideFromIndex(),
+
         Textarea::make('prompt')
             ->rules('required')
             ->hideFromIndex()
@@ -110,7 +119,8 @@ class Bot extends Resource
         HasMany::make('Chats'),
         HasMany::make('Menus'),
         HasMany::make('Knowledges'),
-
+        HasManyThrough::make('Clients', 'clients', User::class)
+        ->sortable()
 
         ];
     }

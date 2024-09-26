@@ -248,12 +248,15 @@ class RestaurantBotHandler implements BotHandlerInterface
     private function processAndRespond($wa_id, $phoneNumberId, $message_data, $name, $message_type)
     {
         $menuData = $this->getMenuData();
+        
         $bot = $this->getBot($phoneNumberId);
 
         $previous_questions_text = $this->chatService->getLastQuestions($wa_id, 100,$bot->id);
+
         $prompt = $this->generatePrompt($bot, $message_data['message'], $previous_questions_text, $menuData);
 
-        $ai_response = $this->openAi->getResponse($prompt);
+        $ai_response = $this->openAi->getResponse($prompt,$bot);
+
         $this->botService->sendReply($wa_id, $ai_response, $bot->access_token, $phoneNumberId);
 
         Log::info("Message: " . $message_data['message']);
