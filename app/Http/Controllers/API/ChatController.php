@@ -30,8 +30,6 @@ class ChatController extends Controller
             'restaurant_id' => 'required',
         ]);
 
-        Log::info("session id: " . session()->getId());
-
         $this->message = $request->message;
         $this->restaurant_id = $request->restaurant_id;
 

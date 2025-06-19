@@ -356,19 +356,11 @@ class RestaurantBotHandler implements BotHandlerInterface
 
     private function generatePrompt($bot, $message_text, $previous_questions_text, $menuData)
     {
-        // Check and handle menuData
-        $menuData = $menuData ?? []; // Default to empty array if null
-        $encodedMenuData = json_encode($menuData);
+        // Check and handle menuData (now CSV format)
+        $menuData = $menuData ?? ''; // Default to empty string if null
         
-        // Log menuData and encoded version
-        Log::info("Raw Menu Data: " . print_r($menuData, true));
-        Log::info("Encoded Menu Data: " . $encodedMenuData);
-        
-        // Fallback if encoding fails
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            Log::error("JSON encoding error: " . json_last_error_msg());
-            $encodedMenuData = json_encode(['default_key' => 'default_value']);
-        }
+        // Log CSV menu data
+        Log::info("CSV Menu Data: " . $menuData);
         
         // Generate the prompt
         $prompt = $bot->prompt; // Fetch from DB
@@ -387,7 +379,7 @@ class RestaurantBotHandler implements BotHandlerInterface
             $bot->name, 
             $previous_questions_text, 
             $message_text, 
-            $encodedMenuData
+            $menuData
         ], $prompt);
 
         Log::info("Final Prompt: " . $prompt);
