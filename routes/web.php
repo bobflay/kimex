@@ -19,8 +19,9 @@ use App\Models\User;
 
 
 Route::get('/', function () {
-    return view('welcome');
+    return view('app');
 });
+
 use App\Models\Reservation;
 
 // routes/web.php
@@ -39,3 +40,6 @@ Route::get('/test',function(){
 Auth::routes();
 
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+Route::get('/refugees/{id}',[App\Http\Controllers\RefugeeController::class, 'show']);
+
+Route::get('/restaurants/{id}',[App\Http\Controllers\RestaurantController::class, 'show']);

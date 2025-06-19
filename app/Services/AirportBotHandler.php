@@ -46,6 +46,7 @@ class AirportBotHandler extends BaseBotHandler implements BotHandlerInterface
             Log::info("AirportBot WhatsApp Message Received:", ['wa_id' => $wa_id, 'message' => $message_text]);
 
             $data = $this->airportData->getData();
+            $bot = Bot::find(1);
     
             // Generate the specific prompt for the airport bot
             $prompt = "You are a traveler assistant developed by Ibrahim Fleifel in Xpertbot Academy to help users asking about their flight details at Beirut Airport. The following information is available for the flight:
@@ -53,7 +54,7 @@ class AirportBotHandler extends BaseBotHandler implements BotHandlerInterface
                 Respond only when necessary and avoid sending flight details if the user simply greets or thanks you.
                 User question: $message_text, and airport data: " . json_encode($data);
     
-            $ai_response = $this->openAi->getResponse($prompt);
+            $ai_response = $this->openAi->getResponse($prompt,$bot);
             $bot = Bot::where('phone_number_id',$phoneNumberId)->get()->first();
             $accessToken = $bot->access_token;
             // Send reply (using a shared method or service to send the reply)

@@ -30,7 +30,4 @@ class Refugee extends Model
         'unique_id',
     ];
 
-    protected $casts = [
-        'date_of_birth' => 'date',
-    ];
 }

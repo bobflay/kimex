@@ -6,6 +6,7 @@ use App\Models\Client;
 use App\Models\Chat;
 use App\Models\Bot;
 use Log;
+use Carbon\Carbon;
 
 class ChatService
 {
@@ -31,6 +32,21 @@ class ChatService
 
         return "";
 
+    }
+
+    public function getUserQuestionsToday($wa_id,$bot_id)
+    {
+        $client = Client::where('phone',$wa_id)->get()->first();
+        if(!is_null($client))
+        {
+            $chats = Chat::where('client_id', $client->id)
+            ->where('bot_id', $bot_id)
+            ->whereDate('created_at', Carbon::today()) // Filters chats created today
+            ->count('question'); // Count the number of questions
+            return $chats;
+        }
+
+        return 0;
     }
 
 

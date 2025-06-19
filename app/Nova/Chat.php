@@ -13,6 +13,7 @@ use Str;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use Laravel\Nova\Fields\Audio;
 use App\Nova\Filters\BotFilter;
+use App\Nova\Filters\ChatType;
 
 class Chat extends Resource
 {
@@ -138,7 +139,8 @@ class Chat extends Resource
     public function filters(NovaRequest $request)
     {
         return [
-            new BotFilter
+            new BotFilter,
+            new ChatType
         ];
     }
 

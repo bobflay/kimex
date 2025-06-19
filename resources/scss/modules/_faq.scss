@@ -1,0 +1,24 @@
+.faq-section {
+    @apply w-full h-[44rem] bg-cover relative;
+    background-image: url("../../public/images/background-glasses.png");
+
+    & .faq-container {
+        @apply bg-white w-[40rem]  h-[25rem] p-5 rounded-t-2xl absolute bottom-0 right-32;
+
+        & .faq {
+            @apply flex flex-col mb-5;
+
+            & .faq-header {
+                @apply flex items-center justify-between text-blue font-semibold hover:cursor-pointer border-b border-blue pb-4;
+            }
+
+            & .faq-body {
+                @apply max-h-0 overflow-hidden transition-all duration-300 ease-out;
+
+                & .faq-paragraph {
+                    @apply text-black font-light text-sm;
+                }
+            }
+        }
+    }
+}

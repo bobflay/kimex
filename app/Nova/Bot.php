@@ -114,13 +114,14 @@ class Bot extends Resource
         Text::make('Main Location'),
         Textarea::make('Opening Hours'),
         Text::make('Unavailable Message'),
+        Text::make('limit'),
         BelongsTo::make('Category'),
         BelongsToMany::make('Users'),
         HasMany::make('Chats'),
         HasMany::make('Menus'),
         HasMany::make('Knowledges'),
-        HasManyThrough::make('Clients', 'clients', User::class)
-        ->sortable()
+        HasManyThrough::make('Clients', 'clients', User::class),
+        HasMany::make('Restaurants')->sortable()
 
         ];
     }

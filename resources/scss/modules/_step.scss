@@ -1,0 +1,25 @@
+.step-container {
+    @apply flex flex-col gap-y-16 relative;
+
+    & .step-separator {
+        @apply absolute top-24 -left-12 z-10;
+    }
+
+    & .step {
+        @apply flex gap-4;
+
+        & .step-body {
+            @apply flex flex-col gap-2;
+
+            & .step-title {
+                @apply text-sm text-blue font-bold;
+            }
+
+            & .step-paragraph {
+                @apply text-blue text-sm font-light;
+            }
+        }
+    }
+
+}
+

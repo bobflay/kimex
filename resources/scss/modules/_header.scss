@@ -1,0 +1,14 @@
+header {
+    @apply flex items-center justify-between px-32 py-5 border-b shadow;
+    & .header-menu-left {
+        @apply flex items-center gap-10;
+
+        & a {
+            @apply text-blue font-semibold text-sm;
+        }
+    }
+
+    & .header-menu-right {
+        @apply flex items-center gap-5;
+    }
+}

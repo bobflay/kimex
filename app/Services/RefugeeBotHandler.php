@@ -5,6 +5,7 @@ namespace App\Services;
 use Log;
 use App\Models\Bot;
 use App\Models\Client;
+use App\Models\Refugee;
 use Http;
 use Exception;
 use Imagick;
@@ -264,14 +265,14 @@ class RefugeeBotHandler implements BotHandlerInterface
         
         $bot = $this->getBot($phoneNumberId);
     
-        $previous_questions_text = $this->chatService->getLastQuestions($wa_id, 100,$bot->id);
+        $previous_questions_text = $this->chatService->getLastQuestions($wa_id, 25,$bot->id);
     
         $prompt = $this->generatePrompt($bot, $message_data['message'], $previous_questions_text, $menuData);
     
         $ai_response = $this->openAi->getResponse($prompt, $bot);
     
         // Check if the AI response contains the refugee ID card section
-        if (strpos($ai_response, '======') !== false) {
+        if (strpos($message_data['message'], 'done') !== false) {
             // Call function to process refugee data from AI response
             $this->processRefugeeData($ai_response);
         }
@@ -303,7 +304,8 @@ class RefugeeBotHandler implements BotHandlerInterface
         // Date of Birth
         if (preg_match('/Date of Birth:\s*(.+)/', $ai_response, $matches)) {
             try {
-                $data['date_of_birth'] = \Carbon\Carbon::createFromFormat('d/m/Y', trim($matches[1]))->format('Y-m-d');
+                $date = trim($matches[1]);
+                $data['date_of_birth']=str_replace(',','-',$date);
             } catch (\Exception $e) {
                 Log::error("Date format error: " . $e->getMessage());
                 $data['date_of_birth'] = null; // Set to null if parsing fails
@@ -314,7 +316,7 @@ class RefugeeBotHandler implements BotHandlerInterface
     
         // Gender
         if (preg_match('/Gender:\s*(.+)/', $ai_response, $matches)) {
-            $data['gender'] = trim($matches[1]);
+            $data['gender'] = str_replace('*','',trim($matches[1]));
         } else {
             $data['gender'] = null;
         }
@@ -361,20 +363,22 @@ class RefugeeBotHandler implements BotHandlerInterface
             $data['aid_required'] = null;
         }
     
-        // Create a new refugee object
-        $refugee = \App\Models\Refugee::create([
-            'full_name' => $data['full_name'],
-            'date_of_birth' => $data['date_of_birth'],
-            'gender' => $data['gender'],
-            'nationality' => $data['nationality'],
-            'location' => $data['location'],
-            'contact_number' => null, // Optionally set this to the wa_id or another field
-            'emergency_contact' => $data['emergency_contact'],
-            'health_info' => $data['health_info'],
-            'dependents_details' => $data['dependents_details'],
-            'aid_required' => $data['aid_required'],
-            'unique_id' => $this->generateUniqueId(), // Generate a unique ID for the refugee
-        ]);
+        $refugee = \App\Models\Refugee::firstOrCreate(
+            ['contact_number' => $this->wa_id], // Condition to find the refugee by wa_id
+            [
+                'full_name' => $data['full_name'],
+                'date_of_birth' => $data['date_of_birth'],
+                'gender' => $data['gender'],
+                'nationality' => $data['nationality'],
+                'location' => $data['location'],
+                'contact_number' => $this->wa_id, // Optionally set this to the wa_id or another field
+                'emergency_contact' => $data['emergency_contact'],
+                'health_info' => $data['health_info'],
+                'dependents_details' => $data['dependents_details'],
+                'aid_required' => $data['aid_required'],
+                'unique_id' => $this->generateUniqueId(), // Generate a unique ID for the refugee
+            ]
+        );
 
         if($refugee)
         {
@@ -478,6 +482,15 @@ class RefugeeBotHandler implements BotHandlerInterface
         
         // Generate the prompt
         $prompt = $bot->prompt; // Fetch from DB
+        $refugee = Refugee::where('contact_number',$this->wa_id)->get()->first();
+        if(!is_null($refugee))
+        {
+            $message = "don't ask to create a refugee card. ";
+        }else{
+            $message = "ask him if he want to create a refugee card, ";
+        }
+
+        $latest_image = $this->getLatestPhotoUploadedByTheUser();
 
         // Replace placeholders with dynamic data
         $prompt = str_replace([
@@ -486,14 +499,16 @@ class RefugeeBotHandler implements BotHandlerInterface
             '{name}', 
             '{previous_questions}', 
             '{message_text}', 
-            '{menu_data}'
+            '{menu_data}',
+            '{latest_image}'
         ], [
             $bot->main_location, 
             $bot->opening_hours, 
             $bot->name, 
             $previous_questions_text, 
             $message_text, 
-            $encodedMenuData
+            $encodedMenuData,
+            $latest_image
         ], $prompt);
 
         Log::info("Final Prompt: " . $prompt);
@@ -641,7 +656,8 @@ class RefugeeBotHandler implements BotHandlerInterface
         }
     
         // Generate QR code for refugee unique ID and position it to the right
-        $qrCodeData = QrCode::format('png')->size(200)->generate($refugee->unique_id);
+        $qr_url = 'https://xflight.xpertbotacademy.online/refugees/'.$refugee->unique_id;
+        $qrCodeData = QrCode::format('png')->size(200)->generate($qr_url);
         $qrCode = new Imagick();
         $qrCode->readImageBlob($qrCodeData);
         $image->compositeImage($qrCode, Imagick::COMPOSITE_DEFAULT, 750, $commonYPosition);

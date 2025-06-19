@@ -75,9 +75,12 @@ class BotService
                 $payload['type'] = 'image';
                 $payload['image'] = ['link' => $message]; // $message will be the media URL
             }
-    
+
+            $post_url = "https://graph.facebook.com/v16.0/$phoneNumberId/messages";
+            Log::info("post_url: ", [$post_url]);
+            
             // Send the request
-            $response = Http::withToken($accessToken)->post("https://graph.facebook.com/v16.0/$phoneNumberId/messages", $payload);
+            $response = Http::withToken($accessToken)->post($post_url, $payload);
     
             // Log the response from the WhatsApp API
             if ($response->successful()) {

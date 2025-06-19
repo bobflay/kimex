@@ -7,6 +7,7 @@ use App\Models\Bot;
 use Http;
 use Exception;
 
+
 class RestaurantBotHandler implements BotHandlerInterface
 {
     protected $openAi;
@@ -26,6 +27,7 @@ class RestaurantBotHandler implements BotHandlerInterface
 
     public function handleConversation($value, $phoneNumberId)
     {
+        Log::info("Handling conversation from Restaurant Bot Handler class for phone_number_id: $phoneNumberId");
         $wa_id = $this->getWaId($value);
         $name = $this->getName($value);
 
@@ -251,23 +253,38 @@ class RestaurantBotHandler implements BotHandlerInterface
         
         $bot = $this->getBot($phoneNumberId);
 
-        $previous_questions_text = $this->chatService->getLastQuestions($wa_id, 100,$bot->id);
+        $questions_today = $this->chatService->getUserQuestionsToday($wa_id,$bot->id);
+        Log::info("Questions_today-------");
+        Log::info($questions_today);
+        $bot_limit = $bot->limit;
 
-        $prompt = $this->generatePrompt($bot, $message_data['message'], $previous_questions_text, $menuData);
+        if(true )
+        {
+            $previous_questions_text = $this->chatService->getLastQuestions($wa_id, 100,$bot->id);
 
-        $ai_response = $this->openAi->getResponse($prompt,$bot);
+            $prompt = $this->generatePrompt($bot, $message_data['message'], $previous_questions_text, $menuData);
+    
+            $ai_response = $this->openAi->getResponse($prompt,$bot);
+    
+            $this->botService->sendReply($wa_id, $ai_response, $bot->access_token, $phoneNumberId);
+    
+            Log::info("Message: " . $message_data['message']);
+            if ($message_data['media_url']) {
+                Log::info("Media URL: " . $message_data['media_url']);
+            }
+            if ($message_data['caption']) {
+                Log::info("Caption: " . $message_data['caption']);
+            }
+    
+            $this->chatService->logChat($phoneNumberId, $wa_id, $name, $message_data['message'], $ai_response, $message_type, $message_data['media_url']);
+        }else{
 
-        $this->botService->sendReply($wa_id, $ai_response, $bot->access_token, $phoneNumberId);
+            $ai_response = "ChatBot limit exceeded.";
+            $this->botService->sendReply($wa_id, $ai_response, $bot->access_token, $phoneNumberId);
 
-        Log::info("Message: " . $message_data['message']);
-        if ($message_data['media_url']) {
-            Log::info("Media URL: " . $message_data['media_url']);
         }
-        if ($message_data['caption']) {
-            Log::info("Caption: " . $message_data['caption']);
-        }
 
-        $this->chatService->logChat($phoneNumberId, $wa_id, $name, $message_data['message'], $ai_response, $message_type, $message_data['media_url']);
+
     }
 
 
@@ -306,6 +323,8 @@ class RestaurantBotHandler implements BotHandlerInterface
     private function getBot($phoneNumberId)
     {
         $bot =  Bot::where('phone_number_id', $phoneNumberId)->first();
+
+        Log::info("Bot found: " . ($bot ? $bot->name : 'No bot found for phone_number_id: ' . $phoneNumberId));
         $this->bot_id = $bot->id;
         return $bot;
     }

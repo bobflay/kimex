@@ -28,8 +28,8 @@ class ConvertCsvToMenuItems extends Command
      */
     public function handle()
     {
-        $csvFile = storage_path('app/emsherif.csv');
-        $menuId = 1;
+        $csvFile = storage_path('app/septtable.csv');
+        $menuId = 4;
 
         // Check if the Menu exists
         $menu = Menu::find($menuId);
