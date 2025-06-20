@@ -8,7 +8,26 @@ use App\Models\Menu;
 
 class RestaurantData
 {
-    public function getData($bot_id)
+    public function getData($bot_id, $searchQuery = null)
+    {
+        return $this->getFilteredData($bot_id, $searchQuery);
+    }
+    
+    public function extractSearchKeywords($message)
+    {
+        // Remove common question words and extract potential menu item keywords
+        $message = strtolower($message);
+        $commonWords = ['do', 'you', 'have', 'what', 'is', 'the', 'price', 'of', 'how', 'much', 'cost', 'costs', 'does', 'can', 'i', 'get', 'want', 'would', 'like', 'a', 'an', 'some'];
+        
+        $words = explode(' ', $message);
+        $keywords = array_filter($words, function($word) use ($commonWords) {
+            return !in_array(trim($word, '?.,!'), $commonWords) && strlen(trim($word)) > 2;
+        });
+        
+        return implode(' ', $keywords);
+    }
+    
+    private function getFilteredData($bot_id, $searchQuery = null)
     {    
         // Find the bot
         $bot = Bot::find($bot_id);
@@ -22,7 +41,22 @@ class RestaurantData
         $knowledges = $bot->knowledges->pluck('answer', 'question')->toArray();
 
         // Retrieve the menu and its related menu items for the bot
-        $menu = Menu::with('MenuItems','MenuItems.media')->where('bot_id', $bot->id)->get()->toArray();
+        $menuQuery = Menu::with('MenuItems','MenuItems.media')->where('bot_id', $bot->id);
+        
+        // If search query provided, filter menu items
+        if ($searchQuery) {
+            $menuQuery->whereHas('MenuItems', function($q) use ($searchQuery) {
+                $keywords = explode(' ', strtolower($searchQuery));
+                foreach ($keywords as $keyword) {
+                    $q->where(function($subQ) use ($keyword) {
+                        $subQ->whereRaw('LOWER(name) LIKE ?', ["%{$keyword}%"])
+                             ->orWhereRaw('LOWER(description) LIKE ?', ["%{$keyword}%"]);
+                    });
+                }
+            });
+        }
+        
+        $menu = $menuQuery->get()->toArray();
 
         // Combine both arrays into the $data array
         $data = [
@@ -49,25 +83,29 @@ class RestaurantData
         }
         
         // Write menu section
-        fputs($output, "\n--- MENU ITEMS ---\n");
-        foreach ($menu as $menuSection) {
-            $menuTitle = $menuSection['title'] ?? 'Menu';
-            fputs($output, "\n[" . strtoupper($menuTitle) . "]\n");
-            
-            if (isset($menuSection['menu_items']) && is_array($menuSection['menu_items'])) {
-                foreach ($menuSection['menu_items'] as $item) {
-                    $itemName = $item['name'] ?? '';
-                    $itemDescription = $item['description'] ?? '';
-                    $itemPrice = $item['price'] ?? '';
-                    
-                    fputs($output, "- " . $itemName);
-                    if ($itemPrice) {
-                        fputs($output, " - $" . $itemPrice);
+        if (empty($menu)) {
+            fputs($output, "\n--- NO MATCHING MENU ITEMS FOUND ---\n");
+        } else {
+            fputs($output, "\n--- MENU ITEMS ---\n");
+            foreach ($menu as $menuSection) {
+                $menuTitle = $menuSection['title'] ?? 'Menu';
+                fputs($output, "\n[" . strtoupper($menuTitle) . "]\n");
+                
+                if (isset($menuSection['menu_items']) && is_array($menuSection['menu_items'])) {
+                    foreach ($menuSection['menu_items'] as $item) {
+                        $itemName = $item['name'] ?? '';
+                        $itemDescription = $item['description'] ?? '';
+                        $itemPrice = $item['price'] ?? '';
+                        
+                        fputs($output, "- " . $itemName);
+                        if ($itemPrice) {
+                            fputs($output, " - $" . $itemPrice);
+                        }
+                        if ($itemDescription) {
+                            fputs($output, "\n  Description: " . $itemDescription);
+                        }
+                        fputs($output, "\n");
                     }
-                    if ($itemDescription) {
-                        fputs($output, "\n  Description: " . $itemDescription);
-                    }
-                    fputs($output, "\n");
                 }
             }
         }

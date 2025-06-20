@@ -9,6 +9,13 @@ class Bot extends Model
 {
     use HasFactory;
 
+    protected $fillable = [
+        'name', 'phone_number', 'phone_number_id', 'access_token', 'status',
+        'category_id', 'main_language', 'main_location', 'opening_hours',
+        'unavailable_message', 'prompt', 'model', 'temperature', 'limit',
+        'assistant_id', 'vector_store_id', 'thread_id'
+    ];
+
     public function flows()
     {
         return $this->hasMany(Flow::class);

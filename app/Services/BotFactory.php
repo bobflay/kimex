@@ -10,13 +10,15 @@ class BotFactory
     protected $restaurantData;
     protected $chatService;
     protected $botService;
+    protected $restaurantAssistant;
     
     public function __construct(
         OpenAi $openAi, 
         AirportData $airportData, 
         RestaurantData $restaurantData, 
         BotService $botService,
-        ChatService $chatService
+        ChatService $chatService,
+        RestaurantAssistantService $restaurantAssistant
     )
 
     {
@@ -25,8 +27,7 @@ class BotFactory
         $this->restaurantData = $restaurantData;
         $this->botService = $botService;
         $this->chatService = $chatService;
-        
-
+        $this->restaurantAssistant = $restaurantAssistant;
     }
 
     public function getBotHandler($phoneNumberId)
@@ -38,7 +39,7 @@ class BotFactory
                 
         //     default:
 
-            return new RestaurantBotHandler($this->openAi, $this->restaurantData, $this->botService, $this->chatService);
+            return new RestaurantBotHandler($this->openAi, $this->restaurantData, $this->botService, $this->chatService, $this->restaurantAssistant);
 
         // }
     }

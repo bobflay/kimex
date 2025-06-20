@@ -14,15 +14,17 @@ class RestaurantBotHandler implements BotHandlerInterface
     protected $botService;
     protected $chatService;
     protected $restaurantData;
+    protected $restaurantAssistant;
     protected $token;
     protected $bot_id;
 
-    public function __construct(OpenAi $openAi, RestaurantData $restaurantData, BotService $botService, ChatService $chatService)
+    public function __construct(OpenAi $openAi, RestaurantData $restaurantData, BotService $botService, ChatService $chatService, RestaurantAssistantService $restaurantAssistant)
     {
         $this->openAi = $openAi;
         $this->botService = $botService;
         $this->restaurantData = $restaurantData;
         $this->chatService = $chatService;
+        $this->restaurantAssistant = $restaurantAssistant;
     }
 
     public function handleConversation($value, $phoneNumberId)
@@ -249,7 +251,14 @@ class RestaurantBotHandler implements BotHandlerInterface
 
     private function processAndRespond($wa_id, $phoneNumberId, $message_data, $name, $message_type)
     {
-        $menuData = $this->getMenuData();
+        // Extract keywords from user message for smart menu filtering
+        $searchKeywords = $this->restaurantData->extractSearchKeywords($message_data['message']);
+        $menuData = $this->getMenuData($searchKeywords);
+        
+        // If no items found with filtered search, use full menu as fallback
+        if (empty(trim($searchKeywords)) || strpos($menuData, 'NO MATCHING MENU ITEMS FOUND') !== false) {
+            $menuData = $this->getMenuData(); // Get full menu
+        }
         
         $bot = $this->getBot($phoneNumberId);
 
@@ -260,13 +269,26 @@ class RestaurantBotHandler implements BotHandlerInterface
 
         if(true )
         {
-            $previous_questions_text = $this->chatService->getLastQuestions($wa_id, 100,$bot->id);
+            // Use Assistant API instead of traditional prompt
+            try {
+                // Setup assistant if not exists
+                if (!$bot->assistant_id) {
+                    $this->restaurantAssistant->setupRestaurantAssistant($bot->id);
+                    $bot->refresh(); // Reload bot with assistant_id
+                }
 
-            $prompt = $this->generatePrompt($bot, $message_data['message'], $previous_questions_text, $menuData);
-    
-            $ai_response = $this->openAi->getResponse($prompt,$bot);
-    
-            $this->botService->sendReply($wa_id, $ai_response, $bot->access_token, $phoneNumberId);
+                $ai_response = $this->restaurantAssistant->getResponse($bot->id, $wa_id, $message_data['message']);
+                
+                $this->botService->sendReply($wa_id, $ai_response, $bot->access_token, $phoneNumberId);
+            } catch (\Exception $e) {
+                Log::error('Assistant API failed, falling back to traditional method: ' . $e->getMessage());
+                
+                // Fallback to traditional method
+                $previous_questions_text = $this->chatService->getLastQuestions($wa_id, 100,$bot->id);
+                $prompt = $this->generatePrompt($bot, $message_data['message'], $previous_questions_text, $menuData);
+                $ai_response = $this->openAi->getResponse($prompt,$bot);
+                $this->botService->sendReply($wa_id, $ai_response, $bot->access_token, $phoneNumberId);
+            }
     
             Log::info("Message: " . $message_data['message']);
             if ($message_data['media_url']) {
@@ -387,8 +409,8 @@ class RestaurantBotHandler implements BotHandlerInterface
         return $prompt;
     }
 
-    private function getMenuData()
+    private function getMenuData($searchQuery = null)
     {
-        return $this->restaurantData->getData($this->bot_id);
+        return $this->restaurantData->getData($this->bot_id, $searchQuery);
     }
 }
