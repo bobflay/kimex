@@ -2,14 +2,14 @@
 
 namespace App\Nova;
 
-use Laravel\Nova\Fields\ID;
-use Laravel\Nova\Fields\Select;
-use Laravel\Nova\Fields\Image;
 use Laravel\Nova\Fields\File;
-use Laravel\Nova\Fields\Textarea;
-// use Laravel\Nova\Fields\Json;
-use Laravel\Nova\Http\Requests\NovaRequest;
+use Laravel\Nova\Fields\ID;
+use Laravel\Nova\Fields\Image;
 use Laravel\Nova\Fields\MorphTo;
+use Laravel\Nova\Fields\Select;
+// use Laravel\Nova\Fields\Json;
+use Laravel\Nova\Fields\Textarea;
+use Laravel\Nova\Http\Requests\NovaRequest;
 
 class Media extends Resource
 {
@@ -39,7 +39,6 @@ class Media extends Resource
     /**
      * Get the fields displayed by the resource.
      *
-     * @param \Laravel\Nova\Http\Requests\NovaRequest $request
      * @return array
      */
     public function fields(NovaRequest $request)
@@ -56,7 +55,7 @@ class Media extends Resource
                     'photo' => 'Photo',
                     'video' => 'Video',
                     'audio' => 'Audio',
-                    'pdf'   => 'PDF',
+                    'pdf' => 'PDF',
                 ])
                 ->sortable()
                 ->rules('required')
@@ -81,7 +80,7 @@ class Media extends Resource
             ->hideFromIndex();
 
         return $fields;
-    
+
     }
 
     /**
@@ -111,7 +110,6 @@ class Media extends Resource
     /**
      * Get the cards available for the request.
      *
-     * @param \Laravel\Nova\Http\Requests\NovaRequest $request
      * @return array
      */
     public function cards(NovaRequest $request)
@@ -122,7 +120,6 @@ class Media extends Resource
     /**
      * Get the filters available for the resource.
      *
-     * @param \Laravel\Nova\Http\Requests\NovaRequest $request
      * @return array
      */
     public function filters(NovaRequest $request)
@@ -133,7 +130,6 @@ class Media extends Resource
     /**
      * Get the lenses available for the resource.
      *
-     * @param \Laravel\Nova\Http\Requests\NovaRequest $request
      * @return array
      */
     public function lenses(NovaRequest $request)
@@ -144,7 +140,6 @@ class Media extends Resource
     /**
      * Get the actions available for the resource.
      *
-     * @param \Laravel\Nova\Http\Requests\NovaRequest $request
      * @return array
      */
     public function actions(NovaRequest $request)

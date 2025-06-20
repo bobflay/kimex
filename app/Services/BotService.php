@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Services;
 
 use Illuminate\Support\Facades\Http;
@@ -9,19 +10,18 @@ class BotService
     /**
      * Send a reply to a WhatsApp contact.
      *
-     * @param string $wa_id WhatsApp ID of the recipient.
-     * @param string $responseMessage The message or media URL to send.
-     * @param string $accessToken The access token for the WhatsApp API.
-     * @param string $phoneNumberId The phone number ID to send the message from.
-     * @param string $messageType The type of message to send ('text' or 'image'). Default is 'text'.
-     *
+     * @param  string  $wa_id  WhatsApp ID of the recipient.
+     * @param  string  $responseMessage  The message or media URL to send.
+     * @param  string  $accessToken  The access token for the WhatsApp API.
+     * @param  string  $phoneNumberId  The phone number ID to send the message from.
+     * @param  string  $messageType  The type of message to send ('text' or 'image'). Default is 'text'.
      * @return void
      */
     public function sendReply($wa_id, $responseMessage, $accessToken, $phoneNumberId, $messageType = 'text')
     {
         // Define the maximum character limit for WhatsApp text messages
         $maxLength = 4096;
-    
+
         // Split the message into text and images
         $parts = $this->splitMessage($responseMessage);
         $textMessage = $parts['text'];
@@ -52,7 +52,7 @@ class BotService
 
         } catch (\Exception $e) {
             // Log any exceptions that occur during the request
-            Log::error("Exception occurred while sending reply:", [
+            Log::error('Exception occurred while sending reply:', [
                 'wa_id' => $wa_id,
                 'error' => $e->getMessage(),
             ]);
@@ -67,7 +67,7 @@ class BotService
                 'messaging_product' => 'whatsapp',
                 'to' => $wa_id,
             ];
-    
+
             if ($messageType === 'text') {
                 $payload['type'] = 'text';
                 $payload['text'] = ['body' => $message];
@@ -77,27 +77,27 @@ class BotService
             }
 
             $post_url = "https://graph.facebook.com/v16.0/$phoneNumberId/messages";
-            Log::info("post_url: ", [$post_url]);
-            
+            Log::info('post_url: ', [$post_url]);
+
             // Send the request
             $response = Http::withToken($accessToken)->post($post_url, $payload);
-    
+
             // Log the response from the WhatsApp API
             if ($response->successful()) {
-                Log::info("Message successfully sent to WhatsApp user:", [
-                    'wa_id' => $wa_id, 
+                Log::info('Message successfully sent to WhatsApp user:', [
+                    'wa_id' => $wa_id,
                     'message' => $message,
-                    'type' => $messageType
+                    'type' => $messageType,
                 ]);
             } else {
-                Log::error("Failed to send message to WhatsApp user:", [
+                Log::error('Failed to send message to WhatsApp user:', [
                     'wa_id' => $wa_id,
                     'response' => $response->json(),
                 ]);
             }
         } catch (\Exception $e) {
             // Log any exceptions that occur during the request
-            Log::error("Exception occurred while sending message chunk:", [
+            Log::error('Exception occurred while sending message chunk:', [
                 'wa_id' => $wa_id,
                 'error' => $e->getMessage(),
             ]);
@@ -107,7 +107,7 @@ class BotService
     /**
      * Split the message into text and images, adding a URL prefix to images.
      *
-     * @param string $message The input message.
+     * @param  string  $message  The input message.
      * @return array Contains 'text' and 'images' keys.
      */
     private function splitMessage($message)
@@ -117,36 +117,35 @@ class BotService
         $urlPrefix = 'https://xflight.xpertbotacademy.online/storage/';
         $text = $message;
         $images = [];
-    
+
         // Find all image matches based on the updated pattern
         preg_match_all($imagePattern, $message, $matches);
-    
+
         // Process each found image URL
-        if (!empty($matches[1])) {
+        if (! empty($matches[1])) {
             foreach ($matches[1] as $imageUrl) {
                 // Add the required prefix to image URLs
-                $prefixedUrl = $urlPrefix . basename($imageUrl); // Append the prefix with the image file name
+                $prefixedUrl = $urlPrefix.basename($imageUrl); // Append the prefix with the image file name
                 $images[] = $prefixedUrl;
-    
+
                 // Remove the image markdown syntax (including URL) from the text
                 $text = str_replace("![$imageUrl]", '', $text);
             }
         }
-    
+
         // Remove any remaining image markdown syntax from the text
         $text = preg_replace($imagePattern, '', $text);
-    
+
         // Trim extra spaces or line breaks from the text
         $text = trim($text);
         $obj = [
             'text' => $text,
-            'images' => $images
+            'images' => $images,
         ];
 
-        Log::info("Image object");
+        Log::info('Image object');
         Log::info($obj);
 
-        
         return $obj;
     }
 
@@ -166,19 +165,19 @@ class BotService
 
             // Log the response from the WhatsApp API
             if ($response->successful()) {
-                Log::info("Image successfully sent to WhatsApp user:", [
-                    'wa_id' => $wa_id, 
+                Log::info('Image successfully sent to WhatsApp user:', [
+                    'wa_id' => $wa_id,
                     'image_url' => $imageUrl,
                 ]);
             } else {
-                Log::error("Failed to send image to WhatsApp user:", [
+                Log::error('Failed to send image to WhatsApp user:', [
                     'wa_id' => $wa_id,
                     'response' => $response->json(),
                 ]);
             }
         } catch (\Exception $e) {
             // Log any exceptions that occur during the request
-            Log::error("Exception occurred while sending image:", [
+            Log::error('Exception occurred while sending image:', [
                 'wa_id' => $wa_id,
                 'error' => $e->getMessage(),
             ]);

@@ -2,14 +2,12 @@
 
 namespace App\Nova;
 
+use Laravel\Nova\Fields\BelongsTo;
+use Laravel\Nova\Fields\File;
+use Laravel\Nova\Fields\HasMany;
 use Laravel\Nova\Fields\ID;
 use Laravel\Nova\Fields\Text;
-use Laravel\Nova\Fields\File;
-use Laravel\Nova\Fields\BelongsTo;
-use Laravel\Nova\Fields\HasMany;
-
 use Laravel\Nova\Http\Requests\NovaRequest;
-use Laravel\Nova\Fields\DateTime;
 
 class Menu extends Resource
 {
@@ -36,7 +34,7 @@ class Menu extends Resource
         'name',
     ];
 
-    public static $group='Restaurants';
+    public static $group = 'Restaurants';
 
     public static function indexQuery(NovaRequest $request, $query)
     {
@@ -56,7 +54,6 @@ class Menu extends Resource
     /**
      * Get the fields displayed by the resource.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function fields(NovaRequest $request)
@@ -84,15 +81,14 @@ class Menu extends Resource
             Text::make('Currency')
                 ->rules('nullable', 'max:255')
                 ->sortable(),
-            
-            HasMany::make('MenuItems')
+
+            HasMany::make('MenuItems'),
         ];
     }
 
     /**
      * Get the cards available for the request.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function cards(NovaRequest $request)
@@ -103,7 +99,6 @@ class Menu extends Resource
     /**
      * Get the filters available for the resource.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function filters(NovaRequest $request)
@@ -114,7 +109,6 @@ class Menu extends Resource
     /**
      * Get the lenses available for the resource.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function lenses(NovaRequest $request)
@@ -125,7 +119,6 @@ class Menu extends Resource
     /**
      * Get the actions available for the resource.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function actions(NovaRequest $request)

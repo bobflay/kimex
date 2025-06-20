@@ -4,7 +4,6 @@ namespace App\Policies;
 
 use App\Models\ObjectItem;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class ObjectItemPolicy
 {
@@ -64,11 +63,10 @@ class ObjectItemPolicy
         return $this->userHasRestaurantBot($user);
     }
 
-
     protected function userHasRestaurantBot(User $user)
     {
-        return $user->bots()->whereHas('category', function($q){
-            $q->where('name','Restaurant');
+        return $user->bots()->whereHas('category', function ($q) {
+            $q->where('name', 'Restaurant');
         })->exists();
     }
 }

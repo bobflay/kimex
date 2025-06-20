@@ -3,14 +3,15 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use App\Services\BotFactory;
 use App\Services\BotService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class WhatsappController extends Controller
 {
     protected $botFactory;
+
     protected $botService;
 
     public function __construct(BotFactory $botFactory, BotService $botService)
@@ -29,7 +30,7 @@ class WhatsappController extends Controller
         }
 
         // Log the incoming request for debugging purposes
-        Log::info("Facebook Send:", $request->all());
+        Log::info('Facebook Send:', $request->all());
 
         // Loop through each entry in the request
         foreach ($request->input('entry', []) as $entryItem) {
@@ -37,7 +38,7 @@ class WhatsappController extends Controller
             $phoneNumberId = $entryItem['changes'][0]['value']['metadata']['phone_number_id'] ?? null;
 
             if ($phoneNumberId) {
-                Log::info("Extracted phone_number_id:", ['phone_number_id' => $phoneNumberId]);
+                Log::info('Extracted phone_number_id:', ['phone_number_id' => $phoneNumberId]);
 
                 // Use BotFactory to get the appropriate bot handler based on the phone_number_id
                 try {

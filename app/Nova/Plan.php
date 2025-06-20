@@ -2,12 +2,10 @@
 
 namespace App\Nova;
 
+use Laravel\Nova\Fields\HasMany;
 use Laravel\Nova\Fields\ID;
 use Laravel\Nova\Fields\Text;
-use Laravel\Nova\Fields\Number;
 use Laravel\Nova\Fields\Textarea;
-use Laravel\Nova\Fields\HasMany;
-
 use Laravel\Nova\Http\Requests\NovaRequest;
 
 class Plan extends Resource
@@ -19,7 +17,6 @@ class Plan extends Resource
      */
     public static $model = \App\Models\Plan::class;
 
-
     /**
      * The single value that should be used to represent the resource when being displayed.
      *
@@ -27,8 +24,7 @@ class Plan extends Resource
      */
     public static $title = 'name';
 
-    public static $group='Admin';
-
+    public static $group = 'Admin';
 
     /**
      * The columns that should be searched.
@@ -42,7 +38,6 @@ class Plan extends Resource
     /**
      * The fields displayed by the resource.
      *
-     * @param \Laravel\Nova\Http\Requests\NovaRequest $request
      * @return array
      */
     public function fields(NovaRequest $request)

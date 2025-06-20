@@ -9,7 +9,7 @@ class Knowledge extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['question','answer','bot_id'];
+    protected $fillable = ['question', 'answer', 'bot_id'];
 
     public function bot()
     {

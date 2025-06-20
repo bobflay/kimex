@@ -1,40 +1,39 @@
 <?php
 
 namespace App\Services;
-use GuzzleHttp\Client;
+
+use Illuminate\Support\Facades\Cache;
 use Log;
 use Symfony\Component\BrowserKit\HttpBrowser;
-use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\DomCrawler\Crawler;
-use Illuminate\Support\Facades\Cache;
+use Symfony\Component\HttpClient\HttpClient;
 
-Class AirportData 
+class AirportData
 {
-
     public $flights = [];
 
     public function getData()
     {
         // Cache key for storing the flight data
         $cacheKey = 'beirut_airport_flights';
-    
+
         // Attempt to retrieve the data from cache
         $flights = Cache::get($cacheKey);
-    
+
         // If the cache is empty, fetch the data and store it in cache
-        if (!$flights) {
+        if (! $flights) {
             $client = HttpClient::create();
             $browser = new HttpBrowser($client);
-    
+
             $arrivalUrl = 'https://www.beirutairport.gov.lb/_flight.php?action=&srch=&type=arivl&lang=en';
             $departureUrl = 'https://www.beirutairport.gov.lb/_flight.php?action=&srch=&type=dprtr&lang=en';
-    
+
             $arrivalFlights = $this->crawlFlights($browser, $arrivalUrl, 'Arrival');
             $departureFlights = $this->crawlFlights($browser, $departureUrl, 'Departure');
-    
+
             // Merge the arrival and departure flights
             $flights = array_merge($arrivalFlights, $departureFlights);
-    
+
             // Store the flights data in cache for 15 minutes
             Cache::put($cacheKey, $flights, now()->addMinutes(15));
         }
@@ -46,7 +45,7 @@ Class AirportData
     private function crawlFlights(HttpBrowser $browser, $url, $type)
     {
         $crawler = $browser->request('GET', $url);
-    
+
         $flights = [];
         $crawler->filter('table.flight_table tbody tr')->each(function (Crawler $node) use (&$flights, $type) {
             $flight = [
@@ -62,7 +61,7 @@ Class AirportData
             ];
             array_push($flights, $flight);
         });
-    
+
         return $flights;
     }
 
@@ -72,7 +71,7 @@ Class AirportData
         $output = fopen('php://temp', 'r+');
 
         // Add the CSV headers (assuming the keys of the first item represent all keys)
-        if (!empty($data)) {
+        if (! empty($data)) {
             fputcsv($output, array_keys($data[0]));
         }
 
@@ -90,9 +89,8 @@ Class AirportData
         // Close the memory stream
         fclose($output);
 
-
         Log::info($csv);
-        
+
         // Return the CSV data as a string
         return $csv;
     }

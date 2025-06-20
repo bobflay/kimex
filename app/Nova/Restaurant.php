@@ -3,13 +3,13 @@
 namespace App\Nova;
 
 use Illuminate\Http\Request;
+use Laravel\Nova\Fields\BelongsTo;
 use Laravel\Nova\Fields\ID;
-use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Fields\Image;
-use Laravel\Nova\Fields\Number;
+use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Fields\Textarea;
 use Laravel\Nova\Http\Requests\NovaRequest;
-use Laravel\Nova\Fields\BelongsTo;
+
 class Restaurant extends Resource
 {
     /**
@@ -25,7 +25,8 @@ class Restaurant extends Resource
      * @var string
      */
     public static $title = 'name';
-    public static $group='Restaurants';
+
+    public static $group = 'Restaurants';
 
     /**
      * The columns that should be searched.
@@ -33,13 +34,12 @@ class Restaurant extends Resource
      * @var array
      */
     public static $search = [
-        'name','location','country','village','address','phone_numbers'
+        'name', 'location', 'country', 'village', 'address', 'phone_numbers',
     ];
 
     /**
      * Get the fields displayed by the resource.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function fields(NovaRequest $request)
@@ -86,7 +86,7 @@ class Restaurant extends Resource
 
             Textarea::make('menu_json')
                 ->nullable(),
-            
+
             BelongsTo::make('Bot')
                 ->nullable()
                 ->searchable()
@@ -97,7 +97,6 @@ class Restaurant extends Resource
     /**
      * Get the cards available for the request.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function cards(NovaRequest $request)
@@ -108,7 +107,6 @@ class Restaurant extends Resource
     /**
      * Get the filters available for the resource.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function filters(NovaRequest $request)
@@ -119,7 +117,6 @@ class Restaurant extends Resource
     /**
      * Get the lenses available for the resource.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function lenses(NovaRequest $request)
@@ -130,7 +127,6 @@ class Restaurant extends Resource
     /**
      * Get the actions available for the resource.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function actions(NovaRequest $request)

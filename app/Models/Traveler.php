@@ -11,7 +11,7 @@ class Client extends Model
 
     protected $table = 'clients';
 
-    protected $fillable = ['name','phone'];
+    protected $fillable = ['name', 'phone'];
 
     public function chats()
     {

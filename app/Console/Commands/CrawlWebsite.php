@@ -4,12 +4,13 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use Symfony\Component\BrowserKit\HttpBrowser;
-use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpClient\HttpClient;
 
 class CrawlWebsite extends Command
 {
     protected $signature = 'crawl:website';
+
     protected $description = 'Crawl data from a specified website';
 
     public $flights = [];
@@ -39,7 +40,7 @@ class CrawlWebsite extends Command
                 'status' => $node->filter('td')->eq(7)->text(),
                 'real' => $node->filter('td')->eq(8)->text(),
             ];
-            array_push($this->flights,$flight);
+            array_push($this->flights, $flight);
         });
         // Convert the flights array to JSON
         dd($this->flights);

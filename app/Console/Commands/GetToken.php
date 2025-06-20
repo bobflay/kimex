@@ -2,10 +2,10 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use Google\Auth\ApplicationDefaultCredentials;
 use GuzzleHttp\Client;
 use GuzzleHttp\HandlerStack;
+use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -33,7 +33,7 @@ class GetToken extends Command
     public function handle()
     {
         // specify the path to your application credentials
-        putenv('GOOGLE_APPLICATION_CREDENTIALS=' . base_path('firebase_key.json'));
+        putenv('GOOGLE_APPLICATION_CREDENTIALS='.base_path('firebase_key.json'));
 
         // define the scopes for your API call
         $scopes = ['https://www.googleapis.com/auth/firebase.messaging', 'https://www.googleapis.com/auth/cloud-platform'];
@@ -47,7 +47,7 @@ class GetToken extends Command
         $client = new Client([
             'handler' => $stack,
             'base_uri' => 'https://www.googleapis.com',
-            'auth' => 'google_auth'  // authorize all requests
+            'auth' => 'google_auth',  // authorize all requests
         ]);
 
         // make the request to get the access token
@@ -55,25 +55,25 @@ class GetToken extends Command
         $accessToken = $credentials->fetchAuthToken()['access_token'];
 
         // Log the access token
-        Log::info('Access Token: ' . $accessToken);
+        Log::info('Access Token: '.$accessToken);
 
         // Define the FCM API endpoint
         $url = 'https://fcm.googleapis.com/v1/projects/threesixty-97364/messages:send';
 
         // Create the payload for the FCM request
         $data = [
-            "message" => [
-                "token" => "dED8BUeDRUOGrLA3Y_FE37:APA91bEhld7_SvGJO9L5gRPZ9r6GiNbkTHFLlFzksZ6NpKteFX0bwBymsa3ioh-R_OYf21j71ztu-xPCmnbpffyzeL_fiumKRZxN0Qasu1o1MwMChqvfaj4si58EVlk8rEvLTgaoN1B9",
-                "notification" => [
-                    "title" => "test title",
-                    "body" => "test body"
-                ]
-            ]
+            'message' => [
+                'token' => 'dED8BUeDRUOGrLA3Y_FE37:APA91bEhld7_SvGJO9L5gRPZ9r6GiNbkTHFLlFzksZ6NpKteFX0bwBymsa3ioh-R_OYf21j71ztu-xPCmnbpffyzeL_fiumKRZxN0Qasu1o1MwMChqvfaj4si58EVlk8rEvLTgaoN1B9',
+                'notification' => [
+                    'title' => 'test title',
+                    'body' => 'test body',
+                ],
+            ],
         ];
 
         // Define the headers for the FCM request
         $headers = [
-            'Authorization' => 'Bearer ' . $accessToken,
+            'Authorization' => 'Bearer '.$accessToken,
             'Content-Type' => 'application/json',
             'Accept' => 'application/json',
         ];
@@ -88,10 +88,10 @@ class GetToken extends Command
         } else {
             // There was an error with the request
             $result = $response->serverError() ? 'Server error' : 'Client error';
-            $result .= ': ' . $response->body();
+            $result .= ': '.$response->body();
 
             // Log the error for debugging
-            Log::error('FCM Request Error: ' . $result);
+            Log::error('FCM Request Error: '.$result);
         }
 
         // Log the result

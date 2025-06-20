@@ -1,27 +1,31 @@
 <?php
-namespace App\Services;
-use Log;
 
+namespace App\Services;
+
+use Log;
 
 class BotFactory
 {
     protected $openAi;
+
     protected $airportData;
+
     protected $restaurantData;
+
     protected $chatService;
+
     protected $botService;
+
     protected $restaurantAssistant;
-    
+
     public function __construct(
-        OpenAi $openAi, 
-        AirportData $airportData, 
-        RestaurantData $restaurantData, 
+        OpenAi $openAi,
+        AirportData $airportData,
+        RestaurantData $restaurantData,
         BotService $botService,
         ChatService $chatService,
         RestaurantAssistantService $restaurantAssistant
-    )
-
-    {
+    ) {
         $this->openAi = $openAi;
         $this->airportData = $airportData;
         $this->restaurantData = $restaurantData;
@@ -36,10 +40,10 @@ class BotFactory
         //     // case '401755166354530':
         //     //     Log::info("Using AirportBotHandler for phone_number_id: $phoneNumberId");
         //     //     return new AirportBotHandler($this->openAi, $this->airportData, $this->botService, $this->chatService);
-                
+
         //     default:
 
-            return new RestaurantBotHandler($this->openAi, $this->restaurantData, $this->botService, $this->chatService, $this->restaurantAssistant);
+        return new RestaurantBotHandler($this->openAi, $this->restaurantData, $this->botService, $this->chatService, $this->restaurantAssistant);
 
         // }
     }

@@ -2,14 +2,13 @@
 
 namespace App\Providers;
 
+use App\Nova\Metrics\NewCheckin;
+use App\Nova\Metrics\NewSubscription;
+use App\Nova\Metrics\NewUser;
+use App\Nova\Metrics\Reservation;
 use Illuminate\Support\Facades\Gate;
-use Laravel\Nova\Cards\Help;
 use Laravel\Nova\Nova;
 use Laravel\Nova\NovaApplicationServiceProvider;
-use App\Nova\Metrics\NewUser;
-use App\Nova\Metrics\NewSubscription;
-use App\Nova\Metrics\NewCheckin;
-use App\Nova\Metrics\Reservation;
 
 class NovaServiceProvider extends NovaApplicationServiceProvider
 {
@@ -31,9 +30,9 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
     protected function routes()
     {
         Nova::routes()
-                ->withAuthenticationRoutes()
-                ->withPasswordResetRoutes()
-                ->register();
+            ->withAuthenticationRoutes()
+            ->withPasswordResetRoutes()
+            ->register();
     }
 
     /**
@@ -61,7 +60,7 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
             new NewUser,
             new NewSubscription,
             new NewCheckin,
-            new Reservation
+            new Reservation,
         ];
     }
 

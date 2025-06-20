@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Restaurant;
-
+use Illuminate\Http\Request;
 
 class RestaurantController extends Controller
 {
@@ -38,6 +37,7 @@ class RestaurantController extends Controller
     public function show(string $id)
     {
         $restaurant = Restaurant::find($id);
+
         return view('welcome', compact('restaurant'));
     }
 

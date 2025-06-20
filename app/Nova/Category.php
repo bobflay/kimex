@@ -3,10 +3,9 @@
 namespace App\Nova;
 
 use Illuminate\Http\Request;
+use Laravel\Nova\Fields\HasMany;
 use Laravel\Nova\Fields\ID;
 use Laravel\Nova\Fields\Text;
-use Laravel\Nova\Fields\HasMany;
-
 use Laravel\Nova\Http\Requests\NovaRequest;
 
 class Category extends Resource
@@ -34,7 +33,7 @@ class Category extends Resource
         'name',
     ];
 
-    public static $group='Bots';
+    public static $group = 'Bots';
 
     public static function indexQuery(NovaRequest $request, $query)
     {
@@ -50,11 +49,9 @@ class Category extends Resource
         return $query;
     }
 
-
     /**
      * Get the fields displayed by the resource.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function fields(NovaRequest $request)
@@ -62,14 +59,13 @@ class Category extends Resource
         return [
             ID::make()->sortable(),
             Text::make('name'),
-            HasMany::make('Bots')
+            HasMany::make('Bots'),
         ];
     }
 
     /**
      * Get the cards available for the request.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function cards(NovaRequest $request)
@@ -80,7 +76,6 @@ class Category extends Resource
     /**
      * Get the filters available for the resource.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function filters(NovaRequest $request)
@@ -91,7 +86,6 @@ class Category extends Resource
     /**
      * Get the lenses available for the resource.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function lenses(NovaRequest $request)
@@ -102,7 +96,6 @@ class Category extends Resource
     /**
      * Get the actions available for the resource.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function actions(NovaRequest $request)

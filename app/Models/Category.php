@@ -9,7 +9,6 @@ class Category extends Model
 {
     use HasFactory;
 
-
     public function bots()
     {
         return $this->hasMany(Bot::class);

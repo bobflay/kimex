@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('thread_id'); // OpenAI Thread ID
             $table->timestamp('last_activity')->useCurrent();
             $table->timestamps();
-            
+
             $table->unique(['wa_id', 'bot_id']); // One thread per user per bot
             $table->foreign('bot_id')->references('id')->on('bots')->onDelete('cascade');
         });

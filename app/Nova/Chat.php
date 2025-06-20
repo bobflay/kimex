@@ -2,18 +2,17 @@
 
 namespace App\Nova;
 
-use Illuminate\Http\Request;
-use Laravel\Nova\Fields\ID;
-use Laravel\Nova\Fields\Text;
-use Laravel\Nova\Fields\DateTime;
-use Laravel\Nova\Fields\Textarea;
-use Laravel\Nova\Fields\Image;
-use Laravel\Nova\Fields\BelongsTo;
-use Str;
-use Laravel\Nova\Http\Requests\NovaRequest;
-use Laravel\Nova\Fields\Audio;
 use App\Nova\Filters\BotFilter;
 use App\Nova\Filters\ChatType;
+use Illuminate\Http\Request;
+use Laravel\Nova\Fields\Audio;
+use Laravel\Nova\Fields\BelongsTo;
+use Laravel\Nova\Fields\DateTime;
+use Laravel\Nova\Fields\ID;
+use Laravel\Nova\Fields\Image;
+use Laravel\Nova\Fields\Text;
+use Laravel\Nova\Fields\Textarea;
+use Laravel\Nova\Http\Requests\NovaRequest;
 
 class Chat extends Resource
 {
@@ -37,12 +36,10 @@ class Chat extends Resource
      * @var array
      */
     public static $search = [
-        'question','answer'
+        'question', 'answer',
     ];
 
-
-    public static $group='Bots';
-
+    public static $group = 'Bots';
 
     public static function indexQuery(NovaRequest $request, $query)
     {
@@ -59,11 +56,9 @@ class Chat extends Resource
         return $query;
     }
 
-
     /**
      * Get the fields displayed by the resource.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function fields(NovaRequest $request)
@@ -72,49 +67,48 @@ class Chat extends Resource
             ID::make()->sortable(),
             // Truncate the 'Question' field to 100 characters on the index view and show full text in the detail view
             Text::make('Question')
-            ->displayUsing(function ($value) {
-                return strlen($value) > 100 ? substr($value, 0, 100) . '...' : $value;
-            })
-            ->onlyOnIndex(), // Show this field only on the index view
+                ->displayUsing(function ($value) {
+                    return strlen($value) > 100 ? substr($value, 0, 100).'...' : $value;
+                })
+                ->onlyOnIndex(), // Show this field only on the index view
 
             Text::make('Question')
                 ->onlyOnDetail()
                 ->showOnPreview(),
-            
+
             Textarea::make('Answer')
                 ->onlyOnDetail()
                 ->alwaysShow()
                 ->showOnPreview(),
-                 // Show full text only on the detail view            Textarea::make('Answer')->alwaysShow(),
+            // Show full text only on the detail view            Textarea::make('Answer')->alwaysShow(),
             BelongsTo::make('Client'),
             BelongsTo::make('Bot'),
             Text::make('type'),
             Image::make('Image', 'image_url')
                 ->disk('public') // Specify the disk you configured in filesystems.php
                 ->path('images') // Specify the directory where photos are stored
-                ->rules( 'mimes:jpg,jpeg,png,heic')
-                ->canSee(function(){
-                    return $this->type==='image';
+                ->rules('mimes:jpg,jpeg,png,heic')
+                ->canSee(function () {
+                    return $this->type === 'image';
                 }),
-                
-            
-            Audio::make('Audio','audio_url')
+
+            Audio::make('Audio', 'audio_url')
                 ->disk('public')
                 ->path('audio')
                 ->preload('auto')
-                ->canSee(function(){
-                    return $this->type==='audio';
+                ->canSee(function () {
+                    return $this->type === 'audio';
                 }),
 
             Text::make('Audio', function () {
                 return '
-                    <button onclick="window.open(\'https://xflight.xpertbotacademy.online/storage/' . $this->audio_url . '\', \'_blank\')">Play in New Tab</button>
+                    <button onclick="window.open(\'https://xflight.xpertbotacademy.online/storage/'.$this->audio_url.'\', \'_blank\')">Play in New Tab</button>
                 ';
-            })->asHtml()->canSee(function(){
-                return $this->type==='audio';
+            })->asHtml()->canSee(function () {
+                return $this->type === 'audio';
             }),
 
-            DateTime::make('created_at')
+            DateTime::make('created_at'),
 
         ];
     }
@@ -122,7 +116,6 @@ class Chat extends Resource
     /**
      * Get the cards available for the request.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function cards(NovaRequest $request)
@@ -133,21 +126,19 @@ class Chat extends Resource
     /**
      * Get the filters available for the resource.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function filters(NovaRequest $request)
     {
         return [
             new BotFilter,
-            new ChatType
+            new ChatType,
         ];
     }
 
     /**
      * Get the lenses available for the resource.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function lenses(NovaRequest $request)
@@ -158,7 +149,6 @@ class Chat extends Resource
     /**
      * Get the actions available for the resource.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function actions(NovaRequest $request)

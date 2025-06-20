@@ -2,10 +2,9 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
-use App\Models\MenuItem;
 use App\Models\Menu;
-use Storage;
+use App\Models\MenuItem;
+use Illuminate\Console\Command;
 
 class ConvertCsvToMenuItems extends Command
 {
@@ -33,32 +32,34 @@ class ConvertCsvToMenuItems extends Command
 
         // Check if the Menu exists
         $menu = Menu::find($menuId);
-        if (!$menu) {
+        if (! $menu) {
             $this->error("Menu with ID {$menuId} not found.");
+
             return 1;
         }
-
 
         $path = $csvFile;
         if (($handle = fopen($path, 'r')) !== false) {
             // Get the header row
-            $header = fgetcsv($handle, 1000, ",");
+            $header = fgetcsv($handle, 1000, ',');
 
             // Validate the CSV headers
             if ($header !== ['Item', 'Price (FCFA)', 'Calories (kcal)', 'Description']) {
                 $this->error('Invalid CSV headers. Expected: Item, Price (FCFA), Calories (kcal), Description.');
                 fclose($handle);
+
                 return 1;
             }
 
             // Process each row
-            while (($data = fgetcsv($handle, 1000, ",")) !== false) {
+            while (($data = fgetcsv($handle, 1000, ',')) !== false) {
                 // Map the CSV columns to the MenuItem fields
                 [$itemName, $price, $calories, $description] = $data;
 
                 // Validate required fields
-                if (!$itemName || !$price) {
-                    $this->error("Skipping row with missing required data: " . json_encode($data));
+                if (! $itemName || ! $price) {
+                    $this->error('Skipping row with missing required data: '.json_encode($data));
+
                     continue;
                 }
 
@@ -80,6 +81,7 @@ class ConvertCsvToMenuItems extends Command
             $this->info('Import completed successfully.');
         } else {
             $this->error("Failed to open CSV file: {$path}");
+
             return 1;
         }
 

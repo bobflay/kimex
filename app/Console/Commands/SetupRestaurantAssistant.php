@@ -2,9 +2,9 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
-use App\Services\RestaurantAssistantService;
 use App\Models\Bot;
+use App\Services\RestaurantAssistantService;
+use Illuminate\Console\Command;
 
 class SetupRestaurantAssistant extends Command
 {
@@ -36,14 +36,15 @@ class SetupRestaurantAssistant extends Command
     public function handle()
     {
         $botId = $this->argument('bot_id');
-        
+
         if ($botId) {
             $this->setupBot($botId);
         } else {
             $bots = Bot::whereNull('assistant_id')->get();
-            
+
             if ($bots->isEmpty()) {
                 $this->info('No bots found without assistant setup.');
+
                 return;
             }
 
@@ -57,20 +58,21 @@ class SetupRestaurantAssistant extends Command
     {
         try {
             $bot = Bot::find($botId);
-            if (!$bot) {
+            if (! $bot) {
                 $this->error("Bot with ID {$botId} not found.");
+
                 return;
             }
 
             $this->info("Setting up assistant for bot: {$bot->name} (ID: {$botId})");
-            
+
             $assistantId = $this->restaurantAssistant->setupRestaurantAssistant($botId);
-            
-            $this->info("✓ Assistant setup completed!");
+
+            $this->info('✓ Assistant setup completed!');
             $this->info("Assistant ID: {$assistantId}");
-            
+
         } catch (\Exception $e) {
-            $this->error("Failed to setup assistant for bot {$botId}: " . $e->getMessage());
+            $this->error("Failed to setup assistant for bot {$botId}: ".$e->getMessage());
         }
     }
 }

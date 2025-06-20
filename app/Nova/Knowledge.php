@@ -3,11 +3,10 @@
 namespace App\Nova;
 
 use Illuminate\Http\Request;
+use Laravel\Nova\Fields\BelongsTo;
 use Laravel\Nova\Fields\ID;
 use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Fields\Textarea;
-use Laravel\Nova\Fields\BelongsTo;
-
 use Laravel\Nova\Http\Requests\NovaRequest;
 
 class Knowledge extends Resource
@@ -33,11 +32,10 @@ class Knowledge extends Resource
      */
     public static $search = [
         'question',
-        'answer'
+        'answer',
     ];
 
-    public static $group='AI';
-
+    public static $group = 'AI';
 
     public static function indexQuery(NovaRequest $request, $query)
     {
@@ -54,11 +52,9 @@ class Knowledge extends Resource
         return $query;
     }
 
-
     /**
      * Get the fields displayed by the resource.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function fields(NovaRequest $request)
@@ -67,7 +63,7 @@ class Knowledge extends Resource
             ID::make()->sortable(),
             Text::make('question'),
             Textarea::make('answer')->alwaysShow(),
-            BelongsTo::make('Bot')
+            BelongsTo::make('Bot'),
 
         ];
     }
@@ -75,7 +71,6 @@ class Knowledge extends Resource
     /**
      * Get the cards available for the request.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function cards(NovaRequest $request)
@@ -86,7 +81,6 @@ class Knowledge extends Resource
     /**
      * Get the filters available for the resource.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function filters(NovaRequest $request)
@@ -97,7 +91,6 @@ class Knowledge extends Resource
     /**
      * Get the lenses available for the resource.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function lenses(NovaRequest $request)
@@ -108,7 +101,6 @@ class Knowledge extends Resource
     /**
      * Get the actions available for the resource.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function actions(NovaRequest $request)

@@ -19,9 +19,9 @@ class ForgotPasswordController extends Controller
 
         if ($status === Password::RESET_LINK_SENT) {
             return response()->json([
-                'status'=>true,
+                'status' => true,
                 'message' => __($status),
-                'data'=>null
+                'data' => null,
             ], 200);
         }
 

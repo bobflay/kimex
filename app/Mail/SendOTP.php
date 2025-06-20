@@ -3,17 +3,18 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Mail\Mailables\Address;
 
 class SendOTP extends Mailable
 {
     use Queueable, SerializesModels;
+
     public $otp;
+
     /**
      * Create a new message instance.
      *
@@ -33,7 +34,7 @@ class SendOTP extends Mailable
     {
         return new Envelope(
             subject: 'ThreeSixty Fitness OTP',
-            from: new Address('Support@xpertbotacademy.online','Support')
+            from: new Address('Support@xpertbotacademy.online', 'Support')
 
         );
     }
@@ -47,7 +48,7 @@ class SendOTP extends Mailable
     {
         return new Content(
             view: 'mails.sendOTP',
-            with: ['otp'=>$this->otp]
+            with: ['otp' => $this->otp]
         );
     }
 

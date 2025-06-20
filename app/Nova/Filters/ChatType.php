@@ -17,28 +17,26 @@ class ChatType extends Filter
     /**
      * Apply the filter to the given query.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @param  mixed  $value
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function apply(NovaRequest $request, $query, $value)
     {
-        return $query->where('type',$value);
+        return $query->where('type', $value);
     }
 
     /**
      * Get the filter's available options.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function options(NovaRequest $request)
     {
         return [
-            'text'=>'Text',
-            'image'=>'Image',
-            'audio'=>'Audio'
+            'text' => 'Text',
+            'image' => 'Image',
+            'audio' => 'Audio',
         ];
     }
 }

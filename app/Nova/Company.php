@@ -2,12 +2,11 @@
 
 namespace App\Nova;
 
+use Laravel\Nova\Fields\BelongsTo;
+use Laravel\Nova\Fields\Boolean;
 use Laravel\Nova\Fields\ID;
 use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Fields\Textarea;
-use Laravel\Nova\Fields\Boolean;
-use Laravel\Nova\Fields\BelongsTo;
-
 use Laravel\Nova\Http\Requests\NovaRequest;
 
 class Company extends Resource
@@ -19,13 +18,11 @@ class Company extends Resource
      */
     public static $model = \App\Models\Company::class;
 
-    public static $group='Admin';
-
+    public static $group = 'Admin';
 
     /**
      * The fields displayed by the resource.
      *
-     * @param \Laravel\Nova\Http\Requests\NovaRequest $request
      * @return array
      */
     public function fields(NovaRequest $request)
@@ -62,7 +59,7 @@ class Company extends Resource
             // Social media handle or link
             Text::make('Social Media')
                 ->rules('nullable', 'max:255'),
-            
+
             Boolean::make('contacted'),
 
             Boolean::make('verified'),
@@ -70,7 +67,7 @@ class Company extends Resource
             // Notes field for additional information
             Textarea::make('Notes')
                 ->rules('nullable'),
-            
+
             BelongsTo::make('Plan'),
 
             // Timestamps

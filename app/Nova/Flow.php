@@ -3,12 +3,11 @@
 namespace App\Nova;
 
 use Illuminate\Http\Request;
-use Laravel\Nova\Fields\ID;
 use Laravel\Nova\Fields\BelongsTo;
+use Laravel\Nova\Fields\HasMany;
+use Laravel\Nova\Fields\ID;
 use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Fields\Textarea;
-use Laravel\Nova\Fields\HasMany;
-
 use Laravel\Nova\Http\Requests\NovaRequest;
 
 class Flow extends Resource
@@ -36,8 +35,7 @@ class Flow extends Resource
         'name',
     ];
 
-    public static $group='AI';
-
+    public static $group = 'AI';
 
     public static function indexQuery(NovaRequest $request, $query)
     {
@@ -57,7 +55,6 @@ class Flow extends Resource
     /**
      * Get the fields displayed by the resource.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function fields(NovaRequest $request)
@@ -67,8 +64,8 @@ class Flow extends Resource
 
             // BelongsTo relationship with the Bot model
             BelongsTo::make('Bot')
-            ->rules('required')
-            ->sortable(),
+                ->rules('required')
+                ->sortable(),
 
             // Name field for the flow
             Text::make('Name')
@@ -81,14 +78,13 @@ class Flow extends Resource
                 ->alwaysShow(),
 
             // HasMany relationship with the State model
-            HasMany::make('States')
+            HasMany::make('States'),
         ];
     }
 
     /**
      * Get the cards available for the request.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function cards(NovaRequest $request)
@@ -99,7 +95,6 @@ class Flow extends Resource
     /**
      * Get the filters available for the resource.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function filters(NovaRequest $request)
@@ -110,7 +105,6 @@ class Flow extends Resource
     /**
      * Get the lenses available for the resource.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function lenses(NovaRequest $request)
@@ -121,7 +115,6 @@ class Flow extends Resource
     /**
      * Get the actions available for the resource.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function actions(NovaRequest $request)

@@ -2,10 +2,10 @@
 
 namespace App\Nova\Metrics;
 
+use App\Models\Chat;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use Laravel\Nova\Metrics\Value;
 use Laravel\Nova\Nova;
-use App\Models\Chat;
 use Log;
 
 class XpertbotUsers extends Value
@@ -13,7 +13,6 @@ class XpertbotUsers extends Value
     /**
      * Calculate the value of the metric.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return mixed
      */
     public function calculate(NovaRequest $request)
@@ -22,9 +21,9 @@ class XpertbotUsers extends Value
         Log::info($request->all());
         // Query to count distinct client_id for a specific bot_id
         $uniqueUsersCount = Chat::where('bot_id', $botId)
-                                ->distinct('client_id')
-                                ->count('client_id');
-        
+            ->distinct('client_id')
+            ->count('client_id');
+
         return $this->result($uniqueUsersCount);
     }
 

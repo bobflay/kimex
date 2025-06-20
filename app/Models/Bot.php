@@ -13,7 +13,7 @@ class Bot extends Model
         'name', 'phone_number', 'phone_number_id', 'access_token', 'status',
         'category_id', 'main_language', 'main_location', 'opening_hours',
         'unavailable_message', 'prompt', 'model', 'temperature', 'limit',
-        'assistant_id', 'vector_store_id', 'thread_id'
+        'assistant_id', 'vector_store_id', 'thread_id',
     ];
 
     public function flows()
@@ -30,7 +30,6 @@ class Bot extends Model
     {
         return $this->hasMany(Knowledge::class);
     }
-
 
     public function chats()
     {
@@ -50,11 +49,11 @@ class Bot extends Model
     public function clients()
     {
         return $this->hasManyThrough(Client::class, Chat::class, 'bot_id', 'id', 'id', 'client_id')
-                    ->distinct();
+            ->distinct();
     }
 
     public function restaurants()
     {
         return $this->hasMany(Restaurant::class);
-    }   
+    }
 }

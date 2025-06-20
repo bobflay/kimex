@@ -14,9 +14,9 @@ return new class extends Migration
         Schema::create('media', function (Blueprint $table) {
             $table->id();
             // Polymorphic relationship fields
-            $table->unsignedBigInteger('mediable_id'); 
-            $table->string('mediable_type'); 
-            
+            $table->unsignedBigInteger('mediable_id');
+            $table->string('mediable_type');
+
             $table->string('type'); // To store media type: 'photo', 'video', 'audio', 'pdf'
             $table->string('url'); // URL or path to the media file
             $table->json('metadata')->nullable(); // Optional: store additional data like duration, resolution, etc.

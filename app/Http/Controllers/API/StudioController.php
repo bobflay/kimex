@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\Studio;
 
 class StudioController extends Controller
@@ -15,11 +14,12 @@ class StudioController extends Controller
 
     public function index()
     {
-        $studios = Studio::with('images','reservations')->get();
+        $studios = Studio::with('images', 'reservations')->get();
+
         return response()->json([
-            'status'=>true,
-            'message'=>'List of studios',
-            'datas'=>$studios
+            'status' => true,
+            'message' => 'List of studios',
+            'datas' => $studios,
         ]);
     }
 }

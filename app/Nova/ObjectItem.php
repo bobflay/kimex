@@ -2,11 +2,11 @@
 
 namespace App\Nova;
 
+use Illuminate\Http\Request;
 use Laravel\Nova\Fields\File;
 use Laravel\Nova\Fields\ID;
 use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Http\Requests\NovaRequest;
-use Illuminate\Http\Request;
 use Str;
 
 class ObjectItem extends Resource
@@ -31,16 +31,14 @@ class ObjectItem extends Resource
      * @var array
      */
     public static $search = [
-        'id', 'name'
+        'id', 'name',
     ];
 
-    public static $group='Restaurants';
-
+    public static $group = 'Restaurants';
 
     /**
      * Get the fields displayed by the resource.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function fields(NovaRequest $request)
@@ -60,7 +58,7 @@ class ObjectItem extends Resource
                     $filenameWithoutExtension = pathinfo($request->file('path')->getClientOriginalName(), PATHINFO_FILENAME);
 
                     // Generate a unique filename with .usdz extension
-                    $usdzFilename = Str::slug($filenameWithoutExtension) . '.usdz';
+                    $usdzFilename = Str::slug($filenameWithoutExtension).'.usdz';
 
                     // Store the file in the public/3dobjects directory with the .usdz extension
                     return $request->file('path')->storeAs(
@@ -79,7 +77,6 @@ class ObjectItem extends Resource
     /**
      * Get the cards available for the request.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function cards(NovaRequest $request)
@@ -90,7 +87,6 @@ class ObjectItem extends Resource
     /**
      * Get the filters available for the resource.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function filters(NovaRequest $request)
@@ -101,7 +97,6 @@ class ObjectItem extends Resource
     /**
      * Get the lenses available for the resource.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function lenses(NovaRequest $request)
@@ -112,7 +107,6 @@ class ObjectItem extends Resource
     /**
      * Get the actions available for the resource.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function actions(NovaRequest $request)

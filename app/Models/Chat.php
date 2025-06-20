@@ -9,7 +9,7 @@ class Chat extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['client_id','question','answer','bot_id','type','image_url','audio_url'];
+    protected $fillable = ['client_id', 'question', 'answer', 'bot_id', 'type', 'image_url', 'audio_url'];
 
     public function bot()
     {
@@ -21,10 +21,8 @@ class Chat extends Model
     //     return str_replace($image_url,'home/forge/xflight/storage/app/public/','');
     // }
 
-
     public function client()
     {
         return $this->belongsTo(Client::class);
     }
-
 }

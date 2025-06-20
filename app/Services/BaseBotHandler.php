@@ -2,18 +2,15 @@
 
 namespace App\Services;
 
-use Illuminate\Support\Facades\Log;
-
 class BaseBotHandler
 {
-
     /**
      * Check if the message is a greeting (in multiple languages).
      */
     protected function isGreeting($message)
     {
         $greetings = [
-            'hello', 'hi', 'hey', 'bonjour', 'salut', 'مرحبا', 'اهلا', 'hola', 'hallo', 'ciao'
+            'hello', 'hi', 'hey', 'bonjour', 'salut', 'مرحبا', 'اهلا', 'hola', 'hallo', 'ciao',
         ];
 
         return in_array($message, $greetings);
@@ -25,7 +22,7 @@ class BaseBotHandler
     protected function isFarewell($message)
     {
         $farewells = [
-            'goodbye', 'bye', 'au revoir', 'adieu', 'وداعا', 'مع السلامة', 'adios', 'tschüss'
+            'goodbye', 'bye', 'au revoir', 'adieu', 'وداعا', 'مع السلامة', 'adios', 'tschüss',
         ];
 
         return in_array($message, $farewells);
@@ -36,7 +33,7 @@ class BaseBotHandler
      */
     protected function getGreetingResponse()
     {
-        return "Hello! How can I assist you today?";
+        return 'Hello! How can I assist you today?';
     }
 
     /**
@@ -44,6 +41,6 @@ class BaseBotHandler
      */
     protected function getFarewellResponse()
     {
-        return "Goodbye! Have a great day!";
+        return 'Goodbye! Have a great day!';
     }
 }

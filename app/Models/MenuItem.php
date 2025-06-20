@@ -9,7 +9,7 @@ class MenuItem extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['menu_id','name','price','description','calories'];
+    protected $fillable = ['menu_id', 'name', 'price', 'description', 'calories'];
 
     public function menu()
     {
@@ -26,7 +26,3 @@ class MenuItem extends Model
         return $this->morphMany(Media::class, 'mediable');
     }
 }
-
-
-
-

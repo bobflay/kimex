@@ -3,17 +3,12 @@
 namespace App\Nova;
 
 use Illuminate\Http\Request;
+use Laravel\Nova\Fields\BelongsToMany;
 use Laravel\Nova\Fields\Gravatar;
 use Laravel\Nova\Fields\ID;
-use Laravel\Nova\Fields\Password;
 use Laravel\Nova\Fields\Image;
+use Laravel\Nova\Fields\Password;
 use Laravel\Nova\Fields\Text;
-use Laravel\Nova\Fields\BelongsToMany;
-use Laravel\Nova\Fields\MorphMany;
-use Laravel\Nova\Fields\HasMany;
-
-use Laravel\Nova\Http\Requests\NovaRequest;
-use Illuminate\Database\Eloquent\Builder;
 
 class User extends Resource
 {
@@ -48,11 +43,9 @@ class User extends Resource
 
     public static $group = 'Admin';
 
-
     /**
      * Get the fields displayed by the resource.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return array
      */
     public function fields(Request $request)
@@ -76,22 +69,20 @@ class User extends Resource
                 ->onlyOnForms()
                 ->creationRules('required', 'string', 'min:8')
                 ->updateRules('nullable', 'string', 'min:8'),
-            
+
             Image::make('photo', 'photo')
                 ->disk('public') // Specify the disk you configured in filesystems.php
                 ->path('photos') // Specify the directory where photos are stored
-                ->rules( 'mimes:jpg,jpeg,png,heic'), 
-                
-            BelongsToMany::make('Bots')
-        
-            
+                ->rules('mimes:jpg,jpeg,png,heic'),
+
+            BelongsToMany::make('Bots'),
+
         ];
     }
 
     /**
      * Get the cards available for the request.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return array
      */
     public function cards(Request $request)
@@ -102,7 +93,6 @@ class User extends Resource
     /**
      * Get the filters available for the resource.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return array
      */
     public function filters(Request $request)
@@ -113,7 +103,6 @@ class User extends Resource
     /**
      * Get the lenses available for the resource.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return array
      */
     public function lenses(Request $request)
@@ -124,7 +113,6 @@ class User extends Resource
     /**
      * Get the actions available for the resource.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return array
      */
     public function actions(Request $request)

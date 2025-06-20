@@ -3,7 +3,6 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -12,7 +11,6 @@ use Illuminate\Queue\SerializesModels;
 class StudioReservation extends Mailable
 {
     use Queueable, SerializesModels;
-
 
     public $reservation;
 
@@ -47,7 +45,7 @@ class StudioReservation extends Mailable
     {
         return new Content(
             view: 'mails.coachReservation',
-            with: ['reservation'=>$this->reservation]
+            with: ['reservation' => $this->reservation]
 
         );
     }

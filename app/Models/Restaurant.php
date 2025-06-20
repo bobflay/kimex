@@ -9,7 +9,6 @@ class Restaurant extends Model
 {
     use HasFactory;
 
-
     public function bot()
     {
         return $this->belongsTo(Bot::class);

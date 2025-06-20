@@ -14,7 +14,6 @@ class State extends Model
         return $this->belongsTo(Flow::class);
     }
 
-
     public function nextState()
     {
         return $this->belongsTo(State::class, 'next_state_id');

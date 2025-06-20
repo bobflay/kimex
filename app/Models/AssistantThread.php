@@ -11,13 +11,13 @@ class AssistantThread extends Model
 
     protected $fillable = [
         'wa_id',
-        'bot_id', 
+        'bot_id',
         'thread_id',
-        'last_activity'
+        'last_activity',
     ];
 
     protected $casts = [
-        'last_activity' => 'datetime'
+        'last_activity' => 'datetime',
     ];
 
     public function bot()
@@ -29,33 +29,33 @@ class AssistantThread extends Model
     {
         // Find existing thread
         $assistantThread = self::where('wa_id', $waId)
-                               ->where('bot_id', $botId)
-                               ->first();
+            ->where('bot_id', $botId)
+            ->first();
 
-        if (!$assistantThread) {
+        if (! $assistantThread) {
             // Create new thread via OpenAI
             $threadId = $openAiAssistant->createThread();
-            
+
             // Store in database
             $assistantThread = self::create([
                 'wa_id' => $waId,
                 'bot_id' => $botId,
-                'thread_id' => $threadId
+                'thread_id' => $threadId,
             ]);
-            
-            \Log::info("Created new thread for user", [
+
+            \Log::info('Created new thread for user', [
                 'wa_id' => $waId,
-                'bot_id' => $botId, 
-                'thread_id' => $threadId
+                'bot_id' => $botId,
+                'thread_id' => $threadId,
             ]);
         } else {
             // Update last activity
             $assistantThread->touch('last_activity');
-            
-            \Log::info("Using existing thread for user", [
+
+            \Log::info('Using existing thread for user', [
                 'wa_id' => $waId,
                 'bot_id' => $botId,
-                'thread_id' => $assistantThread->thread_id
+                'thread_id' => $assistantThread->thread_id,
             ]);
         }
 

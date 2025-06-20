@@ -9,7 +9,7 @@ class Notification extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['title','message','user_id'];
+    protected $fillable = ['title', 'message', 'user_id'];
 
     public function User()
     {

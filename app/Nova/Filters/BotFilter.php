@@ -2,9 +2,9 @@
 
 namespace App\Nova\Filters;
 
+use App\Models\Bot;
 use Laravel\Nova\Filters\Filter;
 use Laravel\Nova\Http\Requests\NovaRequest;
-use App\Models\Bot;
 
 class BotFilter extends Filter
 {
@@ -18,26 +18,24 @@ class BotFilter extends Filter
     /**
      * Apply the filter to the given query.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @param  mixed  $value
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function apply(NovaRequest $request, $query, $value)
     {
-        return $query->whereHas('bot', function($q) use ($value) {
-            return $q->where('name',$value);
+        return $query->whereHas('bot', function ($q) use ($value) {
+            return $q->where('name', $value);
         });
     }
 
     /**
      * Get the filter's available options.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array
      */
     public function options(NovaRequest $request)
     {
-        return Bot::all()->pluck('name','id');
+        return Bot::all()->pluck('name', 'id');
     }
 }

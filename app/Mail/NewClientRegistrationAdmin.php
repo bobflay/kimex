@@ -3,12 +3,11 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Mail\Mailables\Address;
 
 class NewClientRegistrationAdmin extends Mailable
 {
@@ -35,7 +34,7 @@ class NewClientRegistrationAdmin extends Mailable
     {
         return new Envelope(
             subject: 'New Client Registration',
-            from: new Address('Support@xpertbotacademy.online','Support')
+            from: new Address('Support@xpertbotacademy.online', 'Support')
         );
     }
 
@@ -48,7 +47,7 @@ class NewClientRegistrationAdmin extends Mailable
     {
         return new Content(
             view: 'mails.admins.newClientRegistration',
-            with: ['user'=>$this->user->toArray()]
+            with: ['user' => $this->user->toArray()]
 
         );
     }

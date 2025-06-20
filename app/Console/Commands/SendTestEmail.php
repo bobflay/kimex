@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Mail\TestMail;
+use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
 
 class SendTestEmail extends Command
@@ -29,7 +29,8 @@ class SendTestEmail extends Command
      */
     public function handle()
     {
-        Mail::to("bob.fleifel@gmail.com")->send(new TestMail());
+        Mail::to('bob.fleifel@gmail.com')->send(new TestMail);
+
         return Command::SUCCESS;
     }
 }

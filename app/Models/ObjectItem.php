@@ -11,7 +11,6 @@ class ObjectItem extends Model
 
     protected $table = 'objects';
 
-
     public function menuItem()
     {
         return $this->belongsTo(MenuItem::class);

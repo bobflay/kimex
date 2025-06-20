@@ -29,5 +29,4 @@ class Refugee extends Model
         'photo_path',
         'unique_id',
     ];
-
 }
