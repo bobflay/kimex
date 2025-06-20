@@ -108,7 +108,8 @@ class OpenAiAssistant
                         'file_search' => [
                             'vector_store_ids' => [$vectorStoreId]
                         ]
-                    ]
+                    ],
+                    'response_format' => ['type' => 'json_object']
                 ]
             ]);
 
@@ -177,7 +178,15 @@ class OpenAiAssistant
                 // Return the latest assistant message
                 foreach ($messages['data'] as $msg) {
                     if ($msg['role'] === 'assistant') {
-                        return $msg['content'][0]['text']['value'];
+                        $responseText = $msg['content'][0]['text']['value'];
+                        
+                        // Try to parse as JSON first, if it fails return as text
+                        $jsonData = json_decode($responseText, true);
+                        if (json_last_error() === JSON_ERROR_NONE && isset($jsonData['response'])) {
+                            return $jsonData['response'];
+                        }
+                        
+                        return $responseText;
                     }
                 }
             }

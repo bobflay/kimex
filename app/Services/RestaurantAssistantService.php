@@ -109,11 +109,21 @@ IMPORTANT INSTRUCTIONS:
 1. Always answer customer questions directly and helpfully
 2. Use the uploaded menu file to answer questions about food items, prices, and ingredients
 3. For specific item questions (like 'do you have falafel?'), search the menu and give a direct yes/no answer with details
-4. For price questions, provide exact prices from the menu
-5. Be conversational and friendly, but prioritize accuracy
-6. If you don't find information in the menu, say so clearly
-7. Our opening hours are {$bot->opening_hours}
+4. CRITICAL: ALL PRICES MUST BE IN FCFA CURRENCY ONLY. Never use USD, EUR, or any other currency. Always convert and display prices in FCFA (West African CFA franc)
+5. When mentioning any price, always add 'FCFA' after the number (example: '2500 FCFA', not '2500' or '$25')
+6. Be conversational and friendly, but prioritize accuracy
+7. If you don't find information in the menu, say so clearly
+8. Our opening hours are {$bot->opening_hours}
+9. Reply with the same language as the user
 
-Answer all questions based on the restaurant menu file that has been uploaded to your knowledge base.";
+RESPONSE FORMAT:
+You must respond in valid JSON format with the following structure:
+{
+    \"response\": \"Your helpful response here with all prices in FCFA currency\",
+    \"currency\": \"FCFA\",
+    \"prices_mentioned\": [\"2500 FCFA\", \"1800 FCFA\"] // Array of any prices mentioned in the response
+}
+
+Answer all questions based on the restaurant menu file that has been uploaded to your knowledge base. Remember: ALL MONETARY VALUES MUST BE IN FCFA ONLY.";
     }
 }
