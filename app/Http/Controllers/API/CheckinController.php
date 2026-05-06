@@ -3,11 +3,10 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\Subscription;
 use App\Models\Checkin;
-
+use App\Models\Subscription;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class CheckinController extends Controller
 {
@@ -15,24 +14,23 @@ class CheckinController extends Controller
     {
         $user = auth()->user();
         $subscription = Subscription::where('user_id', $user->id)->where('end_date', '>=', Carbon::now())->first();
-        if(!is_null($subscription))
-        {
-            $checkin = new Checkin();
+        if (! is_null($subscription)) {
+            $checkin = new Checkin;
             $checkin->user_id = $user->id;
             $checkin->save();
 
             return response()->json([
-                'status'=>true,
-                'message'=>'User Checkin Successfully',
-                'data'=>null
+                'status' => true,
+                'message' => 'User Checkin Successfully',
+                'data' => null,
             ]);
 
-        }else{
-            
+        } else {
+
             return response()->json([
-                'status'=>false,
-                'message'=>'Client does not have active subscription or Reservation',
-                'data'=>null
+                'status' => false,
+                'message' => 'Client does not have active subscription or Reservation',
+                'data' => null,
             ]);
         }
     }

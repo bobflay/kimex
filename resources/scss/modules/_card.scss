@@ -1,0 +1,117 @@
+.card-feature-container {
+    @apply grid grid-cols-1 md:grid-cols-3 gap-5;
+    & .card-feature {
+        @apply bg-white shadow-lg rounded-lg p-5 w-96;
+        & .card-header {
+            @apply flex items-center justify-center h-52;
+            & img {
+                @apply h-full;
+            }
+        }
+
+        & .card-body {
+            @apply p-5 text-center flex justify-center flex-col gap-y-2;
+            & .card-title {
+                @apply font-semibold text-lg text-blue;
+            }
+
+            & .card-paragraph {
+                @apply text-black text-sm font-light px-10;
+            }
+        }
+    }
+
+    & .card-arrow {
+        @apply flex justify-center items-center relative;
+        & img {
+            @apply absolute h-96 -right-10 -top-20 -z-10;
+        }
+    }
+}
+
+
+// card pour la section Why Choose Us ?
+.card-wcu {
+    @apply relative w-64 h-96  top-0 rounded-lg;
+    & img {
+        @apply w-full h-full object-cover relative;
+    }
+
+    & .card-body {
+        @apply absolute left-2 bottom-10 bg-white p-4 w-48 h-28 rounded overflow-hidden text-blue z-10;
+        & h1 {
+            @apply text-xs font-semibold;
+        }
+
+        & p {
+            @apply text-xs font-light;
+        }
+    }
+}
+
+// card for pricings
+.card-pricings {
+    @apply bg-white border border-gray w-[18.375rem] h-fit shadow;
+    &:first-child {
+        @apply rounded-l-lg;
+    }
+
+    &:last-child {
+        @apply rounded-r-lg;
+        & .card-header {
+            @apply rounded-t-xl;
+        }
+    }
+
+    &.special {
+        @apply border-2 border-green rounded-t-xl rounded-b-xl absolute right-[1rem] -top-14 h-[32rem] w-[20rem] p-2 bg-gradient-to-b from-greenlight;
+
+        & .badge {
+            @apply absolute text-right right-2 flex items-center;
+            & .badge-text {
+                @apply text-xs text-orange-400 font-semibold;
+            }
+
+            & img {
+                @apply w-10 h-10;
+            }
+        }
+
+        & .card-header {
+            @apply bg-transparent text-green text-center items-center rounded-t-xl h-48;
+            & .card-title {
+                @apply text-center mb-2 mt-10;
+            }
+        }
+
+        & .card-footer {
+            @apply pb-14;
+        }
+    }
+
+    & .card-header {
+        @apply flex flex-col items-start bg-bluelight h-fit px-8 py-5 w-full gap-y-2 text-blue;
+
+        & .card-title {
+            @apply font-semibold text-xl;
+        }
+
+        & .card-paragraph {
+            @apply text-sm font-normal;
+        }
+    }
+
+    & .card-body {
+        @apply h-56 text-center flex items-center justify-start flex-col w-full pt-10;
+        & .card-ul {
+            @apply flex flex-col gap-2 justify-start items-start;
+            & li {
+                @apply text-black text-sm font-light;
+            }
+        }
+    }
+
+    & .card-footer {
+        @apply w-full h-16 flex items-center justify-center text-white font-semibold;
+    }
+}

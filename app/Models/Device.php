@@ -9,7 +9,7 @@ class Device extends Model
 {
     use HasFactory;
 
-    protected $fillable = ["user_id","device_id","serial_id","brand"];
+    protected $fillable = ['user_id', 'device_id', 'serial_id', 'brand'];
 
     public function user()
     {

@@ -1,0 +1,32 @@
+footer {
+    @apply px-52 py-10 bg-gradient-to-b from-green to-greenlight h-fit w-full flex flex-col;
+
+    & .footer-top {
+        @apply my-5 flex justify-between items-start;
+
+        & .footer-ul {
+            @apply flex flex-col gap-5 items-start text-blue;
+            & li {
+                @apply text-sm font-normal flex items-center flex-nowrap gap-5;
+                &:first-child {
+                    @apply font-bold text-xl;
+                }
+
+                // rounded border
+                & a {
+                    @apply flex items-center gap-2 flex-nowrap;
+                    & i {
+                        @apply rounded-full bg-white text-blue w-8 h-8 flex items-center justify-center;
+                    }
+                }
+            }
+        }
+    }
+
+    & .footer-bottom {
+        @apply flex justify-between items-center;
+        & .footer-social {
+            @apply flex gap-5;
+        }
+    }
+}

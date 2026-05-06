@@ -5,10 +5,10 @@ namespace App\Mail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Mail\Mailables\Address;
 
 class NewClientRegistration extends Mailable implements ShouldQueue
 {
@@ -23,7 +23,7 @@ class NewClientRegistration extends Mailable implements ShouldQueue
      */
     public function __construct($user)
     {
-        $this->user = $user;   
+        $this->user = $user;
     }
 
     /**
@@ -35,7 +35,7 @@ class NewClientRegistration extends Mailable implements ShouldQueue
     {
         return new Envelope(
             subject: 'New Client Registration',
-            from: new Address('Support@xpertbotacademy.online','Support')
+            from: new Address('Support@xpertbotacademy.online', 'Support')
 
         );
     }
@@ -49,7 +49,7 @@ class NewClientRegistration extends Mailable implements ShouldQueue
     {
         return new Content(
             view: 'mails.newClientRegistration',
-            with: ['user'=>$this->user->toArray()]
+            with: ['user' => $this->user->toArray()]
         );
     }
 

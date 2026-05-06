@@ -2,12 +2,11 @@
 
 namespace App\Models;
 
-use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Auth\CanResetPassword;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
-use Illuminate\Contracts\Auth\CanResetPassword;
 
 class User extends Authenticatable implements CanResetPassword
 {
@@ -23,7 +22,7 @@ class User extends Authenticatable implements CanResetPassword
         'email',
         'password',
         'phone',
-        'photo'
+        'photo',
     ];
 
     /**
@@ -36,18 +35,10 @@ class User extends Authenticatable implements CanResetPassword
         'remember_token',
     ];
 
-
-    public function isActive()
+    public function bots()
     {
-        $subscriptions = $this->subscriptions;
-        foreach ($subscriptions as $subscription) {
-            if ($subscription->remaining_days > 0) {
-                return true;
-            }
-        }
-        return false;
+        return $this->belongsToMany(Bot::class);
     }
-
 
     /**
      * The attributes that should be cast to native types.
@@ -73,12 +64,10 @@ class User extends Authenticatable implements CanResetPassword
         return $this->belongsToMany(Group::class);
     }
 
-    
     public function reservations()
     {
         return $this->hasMany(Reservation::class);
     }
-
 
     public function subscriptions()
     {
@@ -103,6 +92,7 @@ class User extends Authenticatable implements CanResetPassword
         if ($device) {
             // If the device exists, update its attributes
             $device->update($deviceData);
+
             return $device;
         } else {
             // If the device doesn't exist, create a new one
@@ -118,5 +108,12 @@ class User extends Authenticatable implements CanResetPassword
     public function notifications()
     {
         return $this->hasMany(Notification::class);
+    }
+
+    public function isAdmin()
+    {
+        $admins = ['bob.fleifel@gmail.com'];
+
+        return in_array($this->email, $admins);
     }
 }

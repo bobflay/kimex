@@ -1,0 +1,19 @@
+.form-input {
+    @apply text-xs text-black font-semibold py-3 px-5 focus:outline-none;
+
+    &.material{
+        @apply text-xs text-black font-semibold py-3 px-5 focus:outline-none border-b-4 border-b-gray;
+    }
+
+    &.input-rounded {
+        @apply rounded-full;
+    }
+
+    &.input-border {
+        @apply border border-gray;
+    }
+
+    &.input-large{
+        @apply w-[18.375rem] h-10;
+    }
+}

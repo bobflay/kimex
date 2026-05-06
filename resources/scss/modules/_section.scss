@@ -1,0 +1,28 @@
+.section-wcu {
+    @apply relative bg-white mt-20 mb-20 h-[56rem];
+
+    .card-wrapper:nth-child(1) {
+        @apply absolute top-3 right-0;
+    }
+
+    .card-wrapper:nth-child(2) {
+        @apply absolute top-1 left-[32rem];
+    }
+
+    .card-wrapper:nth-child(3) {
+        @apply absolute top-64 left-[50rem];
+    }
+
+    .card-wrapper:nth-child(4) {
+        @apply absolute top-64 right-[65rem];
+    }
+
+    .card-wrapper:nth-child(5) {
+        @apply absolute bottom-3 left-[32rem];
+    }
+}
+
+// section for how it works
+.section-hiw {
+    @apply flex flex-row items-start justify-center my-20 gap-32 bg-gray py-20;
+}

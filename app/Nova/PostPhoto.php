@@ -3,12 +3,10 @@
 namespace App\Nova;
 
 use Illuminate\Http\Request;
-use Laravel\Nova\Fields\ID;
-use Laravel\Nova\Fields\Boolean;
-use Laravel\Nova\Fields\Image;
 use Laravel\Nova\Fields\BelongsTo;
-
-use Laravel\Nova\Http\Requests\NovaRequest;
+use Laravel\Nova\Fields\Boolean;
+use Laravel\Nova\Fields\ID;
+use Laravel\Nova\Fields\Image;
 
 class PostPhoto extends Resource
 {
@@ -37,11 +35,9 @@ class PostPhoto extends Resource
 
     public static $group = 'Posts';
 
-
     /**
      * Get the fields displayed by the resource.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return array
      */
     public function fields(Request $request)
@@ -52,15 +48,14 @@ class PostPhoto extends Resource
             Image::make('photo', 'path')
                 ->disk('public') // Specify the disk you configured in filesystems.php
                 ->path('photos') // Specify the directory where photos are stored
-                ->rules( 'mimes:jpg,jpeg,png,heic'),
-            Boolean::make("Cover",'is_cover')
+                ->rules('mimes:jpg,jpeg,png,heic'),
+            Boolean::make('Cover', 'is_cover'),
         ];
     }
 
     /**
      * Get the cards available for the request.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return array
      */
     public function cards(Request $request)
@@ -71,7 +66,6 @@ class PostPhoto extends Resource
     /**
      * Get the filters available for the resource.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return array
      */
     public function filters(Request $request)
@@ -82,7 +76,6 @@ class PostPhoto extends Resource
     /**
      * Get the lenses available for the resource.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return array
      */
     public function lenses(Request $request)
@@ -93,7 +86,6 @@ class PostPhoto extends Resource
     /**
      * Get the actions available for the resource.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return array
      */
     public function actions(Request $request)

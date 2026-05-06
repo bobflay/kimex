@@ -2,10 +2,10 @@
 
 namespace App\Nova\Dashboards;
 
-use Laravel\Nova\Cards\Help;
+use App\Nova\Metrics\NewClients;
+use App\Nova\Metrics\NewMessages;
+use App\Nova\Metrics\XpertbotUsers;
 use Laravel\Nova\Dashboards\Main as Dashboard;
-use App\Nova\Metrics\NewUser;
-
 
 class Main extends Dashboard
 {
@@ -17,7 +17,9 @@ class Main extends Dashboard
     public function cards()
     {
         return [
-            new NewUser,
+            new NewClients,
+            new NewMessages,
+            new XpertbotUsers,
         ];
     }
 }

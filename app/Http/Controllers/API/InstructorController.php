@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\Instructor;
 
 class InstructorController extends Controller
@@ -16,10 +15,11 @@ class InstructorController extends Controller
     public function index()
     {
         $instructors = Instructor::with('reservations')->get()->all();
+
         return response()->json([
-            'status'=>true,
-            'message'=>'List of instructors',
-            'datas'=>$instructors
+            'status' => true,
+            'message' => 'List of instructors',
+            'datas' => $instructors,
         ]);
     }
 }

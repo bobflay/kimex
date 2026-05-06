@@ -38,8 +38,8 @@ class ToolServiceProvider extends ServiceProvider
         }
 
         Route::middleware(['nova'])
-                ->prefix('nova-vendor/monitoring')
-                ->group(__DIR__.'/../routes/api.php');
+            ->prefix('nova-vendor/monitoring')
+            ->group(__DIR__.'/../routes/api.php');
     }
 
     /**

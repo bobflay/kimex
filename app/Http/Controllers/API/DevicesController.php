@@ -19,12 +19,12 @@ class DevicesController extends Controller
         if ($result) {
             return response()->json([
                 'status' => true,
-                'message' => 'Device registered or updated successfully'
+                'message' => 'Device registered or updated successfully',
             ]);
         } else {
             return response()->json([
                 'status' => false,
-                'message' => 'Failed to register or update device'
+                'message' => 'Failed to register or update device',
             ]);
         }
     }

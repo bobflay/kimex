@@ -8,6 +8,6 @@ use Illuminate\Database\Eloquent\Model;
 class OTP extends Model
 {
     use HasFactory;
-    protected $fillable = ['email', 'otp'];
 
+    protected $fillable = ['email', 'otp'];
 }
